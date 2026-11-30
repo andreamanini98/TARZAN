@@ -3,7 +3,9 @@
 .idea/
 
 # Created directories.
+/output_1/
 /output/
+/.vscode/
 /debug/
 /doc/
 /build/

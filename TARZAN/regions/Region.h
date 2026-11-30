@@ -145,7 +145,6 @@ namespace region
          * @param transitions the transitions over which immediate discrete successors must be computed.
          * @param clockIndices the indices of the clocks as they appear in the clocks vector of a Timed Automaton.
          * @param locationsAsIntMap a std::unordered_map associating an integer with each string name.
-         * @param skipTransitionCheck if true, the discrete successor is computed regardless of the fact that any transition is satisfied.
          * @return a std::vector<Region> containing immediate discrete successors of the current region.
          *         If no successors can be computed, returns an empty std::vector.
          *
@@ -156,16 +155,13 @@ namespace region
          *          To provide such transitions, the getOutTransitions() function of a Timed Automaton can be used.
          * @warning To provide the clockIndices parameter, the getClocksIndices() function of a Timed Automaton can be used.
          * @warning To provide the locationsAsIntMap, the mapLocationsToInt() function of a Timed Automaton can be used.
-         * @warning If skipTransitionCheck is true, it is suggested to check the satisfiability of the transitions before calling this function.
          */
         [[nodiscard]] std::vector<Region> getImmediateDiscreteSuccessors(const std::vector<transition> &transitions,
                                                                          const std::unordered_map<std::string, int> &clockIndices,
-                                                                         const std::unordered_map<std::string, int> &locationsAsIntMap,
-                                                                         bool skipTransitionCheck) const;
-
+                                                                         const std::unordered_map<std::string, int> &locationsAsIntMap) const;
 
         /**
-         * @brief Computes the immediate discrete successor of the current region as detailed in our paper.
+         * @brief Computes the immediate discrete successor of the current region as detailed in our paper but without the checking part to enable atomic operations.
          *
          * @param transitions the transitions over which immediate discrete successors must be computed.
          * @param clockIndices the indices of the clocks as they appear in the clocks vector of a Timed Automaton.
@@ -181,7 +177,7 @@ namespace region
          * @warning To provide the clockIndices parameter, the getClocksIndices() function of a Timed Automaton can be used.
          * @warning To provide the locationsAsIntMap, the mapLocationsToInt() function of a Timed Automaton can be used.
          */
-        [[nodiscard]] std::vector<Region> getImmediateDiscreteSuccessors(const std::vector<transition> &transitions,
+        [[nodiscard]] std::vector<Region> getImmediateDiscreteSuccessorsNoCheck(const std::vector<transition> &transitions,
                                                                          const std::unordered_map<std::string, int> &clockIndices,
                                                                          const std::unordered_map<std::string, int> &locationsAsIntMap) const;
 

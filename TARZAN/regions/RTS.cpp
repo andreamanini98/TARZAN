@@ -91,7 +91,6 @@ inline bool checkIfTargetRegionReached(const region::Region &currentRegion,
                 return false;
         }
     }
-
     return true;
 }
 
@@ -157,8 +156,8 @@ std::vector<region::Region> region::RTS::forwardReachability(const std::vector<t
             return { currentRegion };
         }
 
-        // Computing immediate delay successor if there is at least one clock in the region and the current location is not urgent.
-        const bool isDelayComputable = isThereAnyClock && !urgentLocations.contains(currentRegionLocation);
+        // Computing immediate delay successor if there is at least one clock in the region and the current location is neither urgent nor committed.
+        const bool isDelayComputable = isThereAnyClock && !urgentLocations.contains(currentRegionLocation) &&  !committedLocations.contains(currentRegionLocation);
         const Region delaySuccessor = isDelayComputable ? currentRegion.getImmediateDelaySuccessor(maxConstants) : Region{};
 
         // Computing discrete successors.
@@ -294,8 +293,8 @@ std::vector<region::Region> region::RTS::backwardReachability(const std::vector<
 
 #endif
 
-        // Computing immediate delay predecessors if there is at least one clock in the region and the current location is not urgent.
-        const bool isDelayComputable = isThereAnyClock && !urgentLocations.contains(currentRegionLocation);
+        // Computing immediate delay predecessors if there is at least one clock in the region and the current location is neither urgent nor committed.
+        const bool isDelayComputable = isThereAnyClock && !urgentLocations.contains(currentRegionLocation) && !committedLocations.contains(currentRegionLocation);
         const std::vector<Region> delayPredecessors = isDelayComputable ? currentRegion.getImmediateDelayPredecessors() : std::vector<Region>{};
 
 #ifdef RTS_DEBUG
@@ -427,6 +426,17 @@ std::string region::RTS::to_string() const
         oss << "  (none)\n";
     else
         for (const int loc: urgentLocations)
+            oss << "  " << loc << "\n";
+    oss << "\n";
+
+    return oss.str();
+
+    // Committed locations.
+    oss << "Committed Locations (" << committedLocations.size() << "):\n";
+    if (committedLocations.empty())
+        oss << "  (none)\n";
+    else
+        for (const int loc: committedLocations)
             oss << "  " << loc << "\n";
     oss << "\n";
 

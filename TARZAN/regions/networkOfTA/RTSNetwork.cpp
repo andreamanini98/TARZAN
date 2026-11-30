@@ -205,10 +205,15 @@ std::vector<networkOfTA::NetworkRegion> networkOfTA::RTSNetwork::forwardReachabi
             return { currentRegion };
         }
 
-        // Computing a network immediate delay successor if no region is in an urgent location.
-        const bool isDelayComputable = !std::ranges::any_of(automataWithUrgentLocations, [&](const auto &pair) {
+        // Computing a network immediate delay successor if no region is in an urgent or committed location.
+        const bool anyRegionInUrgentLocation = std::ranges::any_of(automataWithUrgentLocations, [&](const auto &pair) {
             return pair.second.contains(currentRegionRegions[pair.first].getLocation());
         });
+        const bool anyRegionInCommittedLocation = std::ranges::any_of(automataWithCommittedLocations, [&](const auto &pair) {
+            return pair.second.contains(currentRegionRegions[pair.first].getLocation());
+        });
+        
+        const bool isDelayComputable = !anyRegionInUrgentLocation && !anyRegionInCommittedLocation;
 
         const NetworkRegion delaySuccessor = isDelayComputable ? currentRegion.getImmediateDelaySuccessor(maxConstants) : NetworkRegion{};
 
@@ -218,8 +223,15 @@ std::vector<networkOfTA::NetworkRegion> networkOfTA::RTSNetwork::forwardReachabi
         for (int i = 0; i < static_cast<int>(currentRegionRegions.size()); i++)
             transitions.emplace_back(std::cref(outTransitions[i][currentRegionRegions[i].getLocation()]));
 
+        // Build the set of committed automata indices.
+        absl::flat_hash_set<int> committedAutomata{};
+        if (anyRegionInCommittedLocation)
+            for (const auto &[automIdx, committedSet] : automataWithCommittedLocations)
+                if (committedSet.contains(currentRegionRegions[automIdx].getLocation()))
+                    committedAutomata.insert(automIdx);
+
         // Computing network discrete successors.
-        const std::vector<NetworkRegion> discreteSuccessors = currentRegion.getImmediateDiscreteSuccessors(transitions, clocksIndices, locationsToInt);
+        const std::vector<NetworkRegion> discreteSuccessors = currentRegion.getImmediateDiscreteSuccessors(transitions, clocksIndices, locationsToInt, committedAutomata);
 
         totalRegions += discreteSuccessors.size() + (isDelayComputable ? 1 : 0);
 

@@ -1,6 +1,5 @@
 #include "NetworkRegion.h"
 #include "TARZAN/utilities/function_utilities.h"
-
 // #define NETWORKREGION_DEBUG
 
 
@@ -135,9 +134,12 @@ inline void updateNetRegionWithDiscSucc(networkOfTA::NetworkRegion &netReg,
 std::vector<networkOfTA::NetworkRegion> networkOfTA::NetworkRegion::getImmediateDiscreteSuccessors(
     const std::vector<std::reference_wrapper<const std::vector<transition>>> &transitions,
     const std::vector<std::unordered_map<std::string, int>> &clockIndices,
-    const std::vector<std::unordered_map<std::string, int>> &locationsToInt) const
+    const std::vector<std::unordered_map<std::string, int>> &locationsToInt,
+    const absl::flat_hash_set<int> &committedAutomata) const
 {
     std::vector<NetworkRegion> res;
+    std::vector<NetworkRegion> res1;
+    std::vector<NetworkRegion> res2;
 
 #ifdef NETWORKREGION_DEBUG
 
@@ -155,37 +157,36 @@ std::vector<networkOfTA::NetworkRegion> networkOfTA::NetworkRegion::getImmediate
 
     // First, we try if every single transition can fire (the action of the transition must not synchronize, i.e., it has no ? or ! symbol).
     // Recall that in this way only one transition fires at a given time (just like it happens in Uppaal).
-    for (int regIdx = 0; regIdx < transitionSize; regIdx++)
+    for (int regIdx_i = 0; regIdx_i < transitionSize; regIdx_i++)
     {
-        for (const auto &transition: transitions[regIdx].get())
+        for (const auto &transition_i: transitions[regIdx_i].get())
         {
             // If the action does not synchronize, we try to compute the discrete successors of the current region.
-            if (!transition.action.second.has_value())
+            if (!transition_i.action.second.has_value())
             {
                 // Creating a temporary region used to compute the discrete successor.
                 // We set the variables of this region to the variables of the network: in this way, they will be updated thanks to the discrete successor
                 // function of regions, and we can later set the region variables to this updated variables map.
-                region::Region tmpReg = regions[regIdx].clone();
+                region::Region tmpReg = regions[regIdx_i].clone();
                 tmpReg.set_variables(networkVariables);
 
                 // Reuse pre-allocated vector to avoid allocation overhead.
                 singleTransition.clear();
-                singleTransition.push_back(transition);
+                singleTransition.push_back(transition_i);
 
                 // We now compute the discrete successor for the current transition, which will be used to update the regions vector.
                 // Since we pass a single transition to getImmediateDiscreteSuccessors(), the resulting vector of discrete successors will contain at most one region.
                 const std::vector<region::Region> &discreteSuccessors =
-                        tmpReg.getImmediateDiscreteSuccessors(singleTransition, clockIndices[regIdx], locationsToInt[regIdx]);
+                        tmpReg.getImmediateDiscreteSuccessors(singleTransition, clockIndices[regIdx_i], locationsToInt[regIdx_i]);
 
 #ifdef NETWORKREGION_DEBUG
-
                 assert(discreteSuccessors.size() <= 1);
                 std::cout << "Computing non synchronizing actions. The size of discreteSuccessors is: " << discreteSuccessors.size() << std::endl;
-
 #endif
 
                 // If one discrete successor has been computed, we must update the current network region.
-                if (!discreteSuccessors.empty())
+                // If there are committed automata the current region must be in a committed location for the transition to be valid.
+                if (!discreteSuccessors.empty() && (committedAutomata.empty() || committedAutomata.contains(regIdx_i)))
                 {
                     // Cloning the current network region to keep the changes confined to this copy.
                     NetworkRegion netReg = clone();
@@ -193,154 +194,218 @@ std::vector<networkOfTA::NetworkRegion> networkOfTA::NetworkRegion::getImmediate
                     // We now set the integer network variables by taking the successor ones.
                     netReg.setNetworkVariables(discreteSuccessors[0].getVariables());
 
-                    updateNetRegionWithDiscSucc(netReg, discreteSuccessors[0], regIdx, transition.clocksToReset, clockIndices);
+                    updateNetRegionWithDiscSucc(netReg, discreteSuccessors[0], regIdx_i, transition_i.clocksToReset, clockIndices);
 
-                    res.emplace_back(netReg);
+                    // netReg is a local variable that is never used after this call, so we move it into the vectorinstead of copying it. This transfers ownership of its
+                    // internal data directly, avoiding an unnecessary deep copy.
+                    res.emplace_back(std::move(netReg));
                 }
             }
-        }
-    }
-
-    // Next, we check whether every pair of transitions is synchronized and whether it can fire in pairs with the other synchronizing transition.
-    for (int regIdx_i = 0; regIdx_i < transitionSize - 1; regIdx_i++)
-    {
-        for (const auto &transition_i: transitions[regIdx_i].get())
-        {
-            // If the action i synchronizes, we try to compute the discrete successors with other synchronizing actions.
-            if (transition_i.action.second.has_value())
+            else if (transition_i.action.second == OUTACT || transition_i.action.second == INACT)
             {
-                // Getting the action of transition i.
-                // ReSharper disable once CppUseStructuredBinding
-                const auto &transAction_i = transition_i.action;
-
                 // For each remaining region, we must check whether there is an action synchronizing with the one above.
                 for (int regIdx_j = regIdx_i + 1; regIdx_j < transitionSize; regIdx_j++)
                 {
                     for (const auto &transition_j: transitions[regIdx_j].get())
                     {
                         // If the action j synchronizes, we check whether it matches the other one in the outer loop.
-                        if (transition_j.action.second.has_value())
+                        if (!transition_j.action.second.has_value()) continue;
+
+                        // For actions to synchronize, they must have the same name and a different synchronization symbol (one ! and the other ?).
+                        if (transition_i.action.first != transition_j.action.first || transition_i.action.second == transition_j.action.second) continue;
+
+                        if (transition_j.action.second == BROADCAST_OUTACT || transition_j.action.second == BROADCAST_INACT) continue;
+                        
+                        std::vector<region::Region> discreteSuccessors_sender{};
+                        std::vector<region::Region> discreteSuccessors_receiver{};
+                        
+                        // Identify sender (!) and receiver (?) without duplicating logic.
+                        const bool is_sender = (transition_i.action.second == OUTACT);
+                        const int senderIdx = is_sender ? regIdx_i : regIdx_j;
+                        const int receiverIdx = is_sender ? regIdx_j : regIdx_i;
+                        const auto& senderTrans = is_sender ? transition_i : transition_j;
+                        const auto& receiverTrans = is_sender ? transition_j : transition_i;
+
+                        // The transition with the output action must fire first.
+                        auto tmpRegSender = regions[senderIdx].clone();
+                        tmpRegSender.set_variables(networkVariables);
+
+                        singleTransition.clear();
+                        singleTransition.push_back(senderTrans);
+
+                        discreteSuccessors_sender =
+                                tmpRegSender.getImmediateDiscreteSuccessors(singleTransition, clockIndices[senderIdx], locationsToInt[senderIdx]);
+
+                        // If a discrete successor has been found, we compute the one corresponding to the transition with an input action.
+                        if (!discreteSuccessors_sender.empty())
                         {
-                            // Getting the action of transition j.
-                            // ReSharper disable once CppTooWideScopeInitStatement
-                            // ReSharper disable once CppUseStructuredBinding
-                            const auto &transAction_j = transition_j.action;
+                            auto tmpRegReceiver = regions[receiverIdx].clone();
+                            tmpRegReceiver.set_variables(discreteSuccessors_sender[0].getVariables());
 
-                            // For actions to synchronize, they must have the same name and a different synchronization symbol (one ! and the other ?).
-                            if (transAction_i.first == transAction_j.first && transAction_i.second != transAction_j.second)
-                            {
-                                std::vector<region::Region> discreteSuccessors_i{};
-                                std::vector<region::Region> discreteSuccessors_j{};
+                            singleTransition.clear();
+                            singleTransition.push_back(receiverTrans);
 
-                                // The transition with the output action must fire first.
-                                if (transAction_i.second == OUTACT)
-                                {
-                                    auto tmpReg = regions[regIdx_i].clone();
-                                    tmpReg.set_variables(networkVariables);
-
-                                    singleTransition.clear();
-                                    singleTransition.push_back(transition_i);
-
-                                    discreteSuccessors_i =
-                                            tmpReg.getImmediateDiscreteSuccessors(singleTransition, clockIndices[regIdx_i], locationsToInt[regIdx_i]);
-
-                                    // If a discrete successor has been found, we compute the one corresponding to the transition with an input action.
-                                    if (!discreteSuccessors_i.empty())
-                                    {
-                                        // We first check whether the receiver transition is satisfied using the values of clocks and shared integer variables
-                                        // prior to the sender's updates (especially for shared integer variables, clocks are not affected since at the moment clocks are only local).
-                                        if (transition_j.isTransitionSatisfied(regions[regIdx_j].getClockValuation(),
-                                                                               clockIndices[regIdx_j],
-                                                                               networkVariables,
-                                                                               false))
-                                        {
-                                            tmpReg = regions[regIdx_j].clone();
-                                            tmpReg.set_variables(discreteSuccessors_i[0].getVariables());
-
-                                            singleTransition.clear();
-                                            singleTransition.push_back(transition_j);
-
-                                            discreteSuccessors_j = tmpReg.getImmediateDiscreteSuccessors(singleTransition,
-                                                                                                         clockIndices[regIdx_j],
-                                                                                                         locationsToInt[regIdx_j],
-                                                                                                         true);
-                                        }
-                                    }
-                                } else
-                                {
-                                    // We do the same but symmetrically.
-                                    auto tmpReg = regions[regIdx_j].clone();
-                                    tmpReg.set_variables(networkVariables);
-
-                                    singleTransition.clear();
-                                    singleTransition.push_back(transition_j);
-
-                                    discreteSuccessors_j =
-                                            tmpReg.getImmediateDiscreteSuccessors(singleTransition, clockIndices[regIdx_j], locationsToInt[regIdx_j]);
-
-                                    if (!discreteSuccessors_j.empty())
-                                    {
-                                        // We first check whether the receiver transition is satisfied using the values of clocks and shared integer variables
-                                        // prior to the sender's updates (especially for shared integer variables, clocks are not affected since at the moment clocks are only local).
-                                        if (transition_i.isTransitionSatisfied(regions[regIdx_i].getClockValuation(),
-                                                                               clockIndices[regIdx_i],
-                                                                               networkVariables,
-                                                                               false))
-                                        {
-                                            tmpReg = regions[regIdx_i].clone();
-                                            tmpReg.set_variables(discreteSuccessors_j[0].getVariables());
-
-                                            singleTransition.clear();
-                                            singleTransition.push_back(transition_i);
-
-                                            discreteSuccessors_i = tmpReg.getImmediateDiscreteSuccessors(singleTransition,
-                                                                                                         clockIndices[regIdx_i],
-                                                                                                         locationsToInt[regIdx_i],
-                                                                                                         true);
-                                        }
-                                    }
-                                }
+                            discreteSuccessors_receiver =
+                                    tmpRegReceiver.getImmediateDiscreteSuccessors(singleTransition, clockIndices[receiverIdx], locationsToInt[receiverIdx]);
+                        }
 
 #ifdef NETWORKREGION_DEBUG
-
-                                assert(discreteSuccessors_i.size() <= 1);
-                                assert(discreteSuccessors_j.size() <= 1);
-                                std::cout << "Computing synchronizing actions. Size i: "
-                                        << discreteSuccessors_i.size() << ", Size j: " << discreteSuccessors_j.size() << std::endl;
+                        assert(discreteSuccessors_sender.size() <= 1);
+                        assert(discreteSuccessors_receiver.size() <= 1);
+                        std::cout << "Computing synchronizing actions. I num. successors: "
+                                << discreteSuccessors_sender.size() << ", j num. successors: " << discreteSuccessors_receiver.size() << std::endl;
 #endif
 
-                                // Both transitions must ensure a discrete successor is computed.
-                                if (!discreteSuccessors_i.empty() && !discreteSuccessors_j.empty())
-                                {
-                                    // Cloning the current network region to keep the changes confined to this copy.
-                                    NetworkRegion netReg = clone();
+                        // Both transitions must ensure a discrete successor is computed.
+                        // If there are committed automata, at least one between the sender and the receiver must be committed for the transition to be valid.
+                        if (!discreteSuccessors_sender.empty() && !discreteSuccessors_receiver.empty()
+                            && (committedAutomata.empty() || committedAutomata.contains(senderIdx) || committedAutomata.contains(receiverIdx)))
+                        {
+                            // Cloning the current network region to keep the changes confined to this copy.
+                            NetworkRegion netReg = clone();
 
-                                    if (transAction_i.second == OUTACT)
-                                    {
-                                        // The last computed successor has the most recently updated integer variables.
-                                        netReg.setNetworkVariables(discreteSuccessors_j[0].getVariables());
+                            // The last computed successor has the most recently updated integer variables.
+                            netReg.setNetworkVariables(discreteSuccessors_receiver[0].getVariables());
 
-                                        updateNetRegionWithDiscSucc(netReg, discreteSuccessors_i[0], regIdx_i, transition_i.clocksToReset, clockIndices);
-                                        updateNetRegionWithDiscSucc(netReg, discreteSuccessors_j[0], regIdx_j, transition_j.clocksToReset, clockIndices);
-                                    } else
-                                    {
-                                        // The last computed successor has the most recently updated integer variables.
-                                        netReg.setNetworkVariables(discreteSuccessors_i[0].getVariables());
+                            updateNetRegionWithDiscSucc(netReg, discreteSuccessors_sender[0], senderIdx, senderTrans.clocksToReset, clockIndices);
+                            updateNetRegionWithDiscSucc(netReg, discreteSuccessors_receiver[0], receiverIdx, receiverTrans.clocksToReset, clockIndices);
 
-                                        updateNetRegionWithDiscSucc(netReg, discreteSuccessors_j[0], regIdx_j, transition_j.clocksToReset, clockIndices);
-                                        updateNetRegionWithDiscSucc(netReg, discreteSuccessors_i[0], regIdx_i, transition_i.clocksToReset, clockIndices);
-                                    }
+                            res1.emplace_back(std::move(netReg));
+                        }
+                    
+                    }
+                }
+            }
+            else if (transition_i.action.second == BROADCAST_OUTACT)
+            {
+                // Try to fire the sender; if its guard fails the broadcast is skipped.
+                region::Region tmpReg = regions[regIdx_i].clone();
+                tmpReg.set_variables(networkVariables);
 
-                                    res.emplace_back(netReg);
-                                }
+                singleTransition.clear();
+                singleTransition.push_back(transition_i);
+
+                const std::vector<region::Region> senderSuccessors =
+                        tmpReg.getImmediateDiscreteSuccessors(singleTransition, clockIndices[regIdx_i], locationsToInt[regIdx_i]);
+
+                if (senderSuccessors.empty()) continue;
+
+                // To collect all available receivers we create a list of groups (i.e. TA)
+                // Each group contains all the transitions that the considered TA could use to receive the signal
+                std::vector<std::vector<std::pair<int, const transition*>>> allReceiversOptions;
+
+                for (int regIdx_j = 0; regIdx_j < transitionSize; regIdx_j++)
+                {
+                    // TA cannot receive its own broadcast, so we skip the TA of the sender.
+                    if (regIdx_j == regIdx_i) continue;
+
+                    std::vector<std::pair<int, const transition*>> enabledForThisTA;
+
+                    // Receiver guards are evaluated on the variables before the sender's update.
+                    region::Region tmpRegJ = regions[regIdx_j].clone();
+                    tmpRegJ.set_variables(networkVariables);
+
+                    for (const auto& transition_j : transitions[regIdx_j].get())
+                    {
+                        // Match the channel name of the receiver with the one of the sender and check the broadcast symbol ?? for the receiver.
+                        if (transition_j.action.first != transition_i.action.first || transition_j.action.second != BROADCAST_INACT) continue;
+
+                        singleTransition.clear();
+                        singleTransition.push_back(transition_j);
+                        
+                        if (!tmpRegJ.getImmediateDiscreteSuccessors(singleTransition, clockIndices[regIdx_j], locationsToInt[regIdx_j]).empty()) {
+                            enabledForThisTA.emplace_back(regIdx_j, &transition_j);
+                        }
+                    }
+
+                    // If this TA has at least one enabled way to receive, add the group.
+                    if (!enabledForThisTA.empty()) {
+                        allReceiversOptions.push_back(std::move(enabledForThisTA));
+                    }
+                }
+
+                // If there are committed automata, the sender or at least one receiver must be committed for the transition to be valid.
+                const bool senderIsCommitted = committedAutomata.contains(regIdx_i);
+
+                // Check if any of the receivers is committed.
+                bool anyReceiverIsCommitted = false;
+                if (!committedAutomata.empty())
+                {
+                    for (const auto &group : allReceiversOptions)
+                    {
+                        for (const auto &[rIdx, rTrans] : group)
+                        {
+                            if (committedAutomata.contains(rIdx))
+                            {
+                                anyReceiverIsCommitted = true;
+                                break;
                             }
                         }
+                        if (anyReceiverIsCommitted) break;
+                    }
+                }
+                
+                if (committedAutomata.empty() || senderIsCommitted || anyReceiverIsCommitted)
+                {
+                    const int receiversSize = static_cast<int>(allReceiversOptions.size());
+
+                    // If every TA has at most 1 enabled transition, we get 1 successor for each.
+                    // If some TA have multiple enabled transition, we need a Cartesian product to cover all the possible fired groups for each.                    
+                    // We use a lambda function instead of a separate function to avoid passing many parameters that are already in the scope and to keep the code more compact and readable.
+                    std::function<void(int, networkOfTA::NetworkRegion, const absl::btree_map<std::string, int>)> generatePaths;
+                    
+                    // The function is designed as recursive since the number of groups (i.e. TA with at least one enabled transition) is not fixed, and we need to explore all the combinations of transitions that can be fired together.
+                    generatePaths = [&](int groupIdx, networkOfTA::NetworkRegion currentNetReg, const absl::btree_map<std::string, int> vars) {
+                        
+                        // If our index has reached the end of the list of receivers, we are done --> base case
+                        if (groupIdx == receiversSize) {
+                            // We take the "world" (i.e. network region) weve built, set the final variables, and shove it into the results vector.
+                            currentNetReg.setNetworkVariables(vars);
+                            res2.emplace_back(std::move(currentNetReg));
+                            return;
+                        }
+
+                        // Try every transition option for the current TA
+                        for (const auto& choice : allReceiversOptions[groupIdx]) {
+                            const auto& [rIdx, rTrans] = choice;
+                            
+                            region::Region tmpReg = regions[rIdx].clone();
+                            tmpReg.set_variables(vars); 
+                            
+                            std::vector<transition> singleTrans = { *rTrans };
+                            
+                            // Calculate the successor using the cascaded variables to apply assignments
+                            auto actualSucc = tmpReg.getImmediateDiscreteSuccessorsNoCheck(singleTrans, clockIndices[rIdx], locationsToInt[rIdx]);
+
+                            // The check is done for redundancy, but we assume actualSucc is not empty since the guard has been already validated in precedence
+                            if (!actualSucc.empty()) {
+                                networkOfTA::NetworkRegion branchReg = currentNetReg.clone();
+                                updateNetRegionWithDiscSucc(branchReg, actualSucc[0], rIdx, rTrans->clocksToReset, clockIndices);
+                                
+                                // Recursive call using the newly updated variables
+                                generatePaths(groupIdx + 1, std::move(branchReg), actualSucc[0].getVariables());
+                            }
+                        }
+                    };
+
+                    // Initialize the network region with the sender's discrete successor and then start the recursive generation of paths for each combination of receivers.
+                    NetworkRegion initialNetReg = clone();
+                    updateNetRegionWithDiscSucc(initialNetReg, senderSuccessors[0], regIdx_i, transition_i.clocksToReset, clockIndices);
+
+                    if (allReceiversOptions.empty()) {
+                        initialNetReg.setNetworkVariables(senderSuccessors[0].getVariables());
+                        res2.emplace_back(std::move(initialNetReg));
+                    }
+                    else {
+                        generatePaths(0, std::move(initialNetReg), senderSuccessors[0].getVariables());
                     }
                 }
             }
         }
     }
-
+    res.reserve(res.size() + res1.size() + res2.size());
+    res.insert(res.end(), std::make_move_iterator(res1.begin()), std::make_move_iterator(res1.end()));
+    res.insert(res.end(), std::make_move_iterator(res2.begin()), std::make_move_iterator(res2.end()));
     return res;
 }
 
@@ -368,8 +433,7 @@ networkOfTA::NetworkRegion networkOfTA::NetworkRegion::getCanonicalForm(const st
             groupRegions.emplace_back(idx, regions[idx]);
 
         // Sort by region content to get canonical form using Region's operator<.
-        std::ranges::sort(groupRegions, [](const auto &a, const auto &b)
-        {
+        std::ranges::sort(groupRegions, [](const auto &a, const auto &b) {
             return a.second < b.second;
         });
 
