@@ -5,7 +5,7 @@
 #
 # Ubuntu-based image that contains:
 #   * the full TARZAN source tree in /TARZAN;
-#   * all TARZAN executables (benchmarks, backwards reachability, timed games)
+#   * all TARZAN executables (benchmarks, backwards reachability, Timed CLTLoc Games)
 #     built exactly as described in /TARZAN/CMakeLists.txt, in /TARZAN/executables;
 #   * the TARZAN library installed system-wide (headers, libTARZAN.a, CMake
 #     package files) in /usr/local, so that users can write their own C++

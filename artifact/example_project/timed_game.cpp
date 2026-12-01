@@ -1,4 +1,4 @@
-// Solving a Timed Game on a Timed Arena with a CLTLoc winning condition.
+// Solving a Timed CLTLoc Game on a Timed Arena with a CLTLoc winning condition.
 //
 // Usage: timed_game <arena.txt> <winning_condition.txt> [<strategy_graph.dot>]
 // Example: ./build/timed_game models/game/arena.txt models/game/winning_condition.txt strategy.dot

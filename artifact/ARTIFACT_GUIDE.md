@@ -3,14 +3,14 @@
 This Docker image provides a ready-to-use **Ubuntu 26.04** environment containing
 **TARZAN** (Timed Automata Region and Zone library for real-time systems ANalysis), a
 region-based library for the verification of (networks of) Timed Automata (TA) and for
-solving Timed Games.
+solving Timed CLTLoc Games.
 
 The Artifact lets you:
 
 1. **reproduce the experimental evaluation of TARZAN**: forward reachability against
-   TChecker, backward reachability, and timed games ([Part A](#part-a--reproducing-the-benchmarks));
+   TChecker, backward reachability, and Timed CLTLoc Games ([Part A](#part-a---reproducing-the-benchmarks));
 2. **write and solve your own models**, by writing C++ programs that call the TARZAN API
-   ([Part B](#part-b--handmade-examples-writing-and-solving-your-own-models)).
+   ([Part B](#part-b---handmade-examples-writing-and-solving-your-own-models)).
 
 Everything is already built and installed. You do not need to compile TARZAN.
 
@@ -23,18 +23,18 @@ You can open this file at any time with `less /root/README.md` (press `q` to qui
 - [What is in the Artifact](#what-is-in-the-artifact)
 - [Considerations about the Artifact](#considerations-about-the-artifact)
 - [Before you start: saving your work and your results](#before-you-start-saving-your-work-and-your-results)
-- [Part A – Reproducing the benchmarks](#part-a--reproducing-the-benchmarks)
+- [Part A - Reproducing the benchmarks](#part-a---reproducing-the-benchmarks)
   - [A.1 Quick sanity check (about 5 minutes)](#a1-quick-sanity-check-about-5-minutes)
   - [A.2 Forward reachability: TARZAN vs TChecker](#a2-forward-reachability-tarzan-vs-tchecker)
   - [A.3 Backward reachability](#a3-backward-reachability)
-  - [A.4 Timed games](#a4-timed-games)
+  - [A.4 Timed CLTLoc Games](#a4-timed-cltloc-games)
   - [A.5 Gathering and interpreting the results](#a5-gathering-and-interpreting-the-results)
-- [Part B – Handmade examples: writing and solving your own models](#part-b--handmade-examples-writing-and-solving-your-own-models)
+- [Part B - Handmade examples: writing and solving your own models](#part-b---handmade-examples-writing-and-solving-your-own-models)
   - [B.1 Build the example programs](#b1-build-the-example-programs)
   - [B.2 Reachability on a single Timed Automaton](#b2-reachability-on-a-single-timed-automaton)
   - [B.3 Modify the model and check again](#b3-modify-the-model-and-check-again)
   - [B.4 Reachability on a network of Timed Automata](#b4-reachability-on-a-network-of-timed-automata)
-  - [B.5 Solving a Timed Game and drawing the winning strategy](#b5-solving-a-timed-game-and-drawing-the-winning-strategy)
+  - [B.5 Solving a Timed CLTLoc Game and drawing the winning strategy](#b5-solving-a-timed-cltloc-game-and-drawing-the-winning-strategy)
   - [B.6 Writing your own program from scratch](#b6-writing-your-own-program-from-scratch)
   - [B.7 Liana cheat sheet (the modeling language)](#b7-liana-cheat-sheet-the-modeling-language)
 - [References](#references)
@@ -50,7 +50,7 @@ You can open this file at any time with `less /root/README.md` (press `q` to qui
     |-- CMakeLists.txt
     |-- ta_reachability.cpp        <- reachability on a single TA
     |-- network_reachability.cpp   <- reachability on a network of TA
-    |-- timed_game.cpp             <- timed game solving + strategy synthesis
+    |-- timed_game.cpp             <- Timed CLTLoc Game solving + strategy synthesis
     `-- models
         |-- ta/coffee_machine.txt
         |-- network/train_gate/{train,gate,controller}.txt
@@ -62,12 +62,12 @@ You can open this file at any time with `less /root/README.md` (press `q` to qui
 |-- executables                    <- all pre-built executables
 |   |-- benchmark_executables      <- forward reachability benchmarks
 |   |-- backwards_executables      <- backward reachability benchmarks
-|   `-- games_executables          <- timed games (production_cell, med_app)
+|   `-- games_executables          <- Timed CLTLoc Games (production_cell, med_app)
 |-- output                         <- all results end up here
 `-- TARZAN
     |-- benchmarks                 <- forward reachability: models/ and benchmark_scripts/
     |-- benchmarks_backwards       <- backward reachability: backwards_scripts/
-    |-- benchmarks_games           <- timed games: models/ and games_scripts/
+    |-- benchmarks_games           <- Timed CLTLoc Games: models/ and games_scripts/
     |-- examples                   <- more example models (TA, networks, arenas, formulae)
     `-- parser/ast.h               <- full grammar of the Liana modeling language
 
@@ -84,7 +84,7 @@ graphviz (`dot`), `vim`, `nano`.
 
 - **Hardware matters.** TARZAN was developed and evaluated on macOS (MacBook Pro, Apple M3,
   24 GB of RAM). Inside Docker, TARZAN can only use the CPUs and memory that Docker allows
-  (on Docker Desktop: *Settings → Resources*). With fewer resources you will see more
+  (on Docker Desktop: *Settings -> Resources*). With fewer resources you will see more
   Time-Out (TO) and Out-Of-Memory (OOM) results than in the paper. This is expected.
 - **Linux vs macOS.** Memory management differs between a Linux container and macOS, so
   absolute times and memory figures may differ from the paper. The relative behavior of the
@@ -123,7 +123,7 @@ If the container was started with `--rm`, everything is lost when you exit.
 
 ---
 
-# Part A – Reproducing the benchmarks
+# Part A - Reproducing the benchmarks
 
 All forward reachability scripts must be run from their own directory. In every command:
 
@@ -239,7 +239,7 @@ one text file per benchmark family to `/TARZAN/output/backwards_tarzan_results/`
 (`fischer.txt`, `flower.txt`, `generic.txt`, `trainAHV93.txt`). Some experiments,
 `flower` in particular, take a long time. Wait until the script completes.
 
-## A.4 Timed games
+## A.4 Timed CLTLoc Games
 
 ```bash
 cd /TARZAN/TARZAN/benchmarks_games/games_scripts
@@ -285,7 +285,7 @@ After running the scripts, `/TARZAN/output` has the following structure:
 |-- benchmark_tchecker_results     <- raw TChecker results, one folder per benchmark family
 |-- benchmark_uppaal_results       <- empty (Uppaal not included)
 |-- backwards_tarzan_results       <- backward reachability results (.txt)
-|-- games_tarzan_results           <- timed games results (production_cell, med_app)
+|-- games_tarzan_results           <- Timed CLTLoc Games results (production_cell, med_app)
 |-- strategy_graphs                <- strategy graphs (.dot) synthesized by the games
 `-- TARZAN                         <- copy of the library headers and archive (ignore it)
 ```
@@ -311,7 +311,7 @@ directory (see [Before you start](#before-you-start-saving-your-work-and-your-re
 
 ---
 
-# Part B – Handmade examples: writing and solving your own models
+# Part B - Handmade examples: writing and solving your own models
 
 TARZAN is installed as a C++ library. To analyze a model you:
 
@@ -327,7 +327,7 @@ models. The steps below walk through them, then show how to write your own.
 > configuration used for the forward reachability benchmarks. With it, `forwardReachability()`
 > prints its result (`Goal is reachable` / `Goal is not reachable`, the number of explored
 > regions, the time) and then **ends the program**. Code written after that call is never
-> executed. Timed games are not affected.
+> executed. Timed CLTLoc Games are not affected.
 
 ## B.1 Build the example programs
 
@@ -438,7 +438,7 @@ Change the guard back to `(x, <=, 7)` to restore the original model.
 
 ## B.4 Reachability on a network of Timed Automata
 
-The folder `models/network/train_gate/` contains the classic train–gate–controller example.
+The folder `models/network/train_gate/` contains the classic train-gate-controller example.
 It is a network of three automata (`train.txt`, `gate.txt`, `controller.txt`) that
 synchronize on actions:
 
@@ -483,7 +483,7 @@ const auto res = net.forwardReachability(goal, BFS);
 from `(y, >, 2)` to `(y, >, 0)`, and check `train.in gate.up` again. The train can now enter
 before the gate is down, so the configuration becomes reachable.
 
-## B.5 Solving a Timed Game and drawing the winning strategy
+## B.5 Solving a Timed CLTLoc Game and drawing the winning strategy
 
 A **timed arena** is a timed automaton whose locations belong either to the **controller**
 (`player: c`) or to the **environment** (`player: e`). The controller wins if it can satisfy
@@ -578,7 +578,7 @@ target_link_libraries(<your_target> PRIVATE TARZAN::TARZAN)
 
 More example programs that call the API:
 `/TARZAN/TARZAN/benchmarks/benchmark_executables/*.cpp` (single TA and networks),
-`/TARZAN/TARZAN/benchmarks_games/games_executables/*/*.cpp` (timed games) and
+`/TARZAN/TARZAN/benchmarks_games/games_executables/*/*.cpp` (Timed CLTLoc Games) and
 `/TARZAN/TARZAN/testing/` (backward reachability, among others).
 The full API documentation is at <https://andreamanini98.github.io/TARZAN/>.
 
@@ -669,7 +669,7 @@ Publications:
 - A. Manini, M. Rossi, and P. San Pietro, "TARZAN: A Region-Based Library for Forward and
   Backward Reachability of Timed Automata (Extended Version)", arXiv:2602.15435 [cs.FL], 2026.
 - A. Manini, M. Rossi, and P. San Pietro, "TARZAN: A Region-Based Library for Forward and
-  Backward Reachability of Timed Automata", FORTE 2026, Springer, pp. 161–178,
+  Backward Reachability of Timed Automata", FORTE 2026, Springer, pp. 161-178,
   DOI: 10.1007/978-3-032-28187-6_10.
 - A. Manini, M. Rossi, and P. San Pietro, "Timed Games Under Environmental Interference with
-  Real-Time Objectives", TASE, Springer, pp. 343–349, DOI: 10.1007/978-3-032-30693-7_22.
+  Real-Time Objectives", TASE, Springer, pp. 343-349, DOI: 10.1007/978-3-032-30693-7_22.

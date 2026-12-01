@@ -6,7 +6,7 @@ ready-to-use **Ubuntu 26.04 LTS** environment with **TARZAN** already built and 
 The image is meant for interactive use. When a container starts, the user gets a
 `bash` shell in which:
 
-* all TARZAN executables (benchmarks, backwards reachability, timed games) are already
+* all TARZAN executables (benchmarks, backwards reachability, Timed CLTLoc Games) are already
   built exactly as described in the repository `CMakeLists.txt`. You can run the predefined
   benchmarks right away;
 * the TARZAN library is **installed system-wide**, so you can write your own models
@@ -24,8 +24,27 @@ The same Dockerfile builds images for both **arm64** (Apple Silicon, ARM servers
 
 ### TL;DR
 
+**Using the published images.** Download the tarball that matches your CPU,
+together with its `.sha256` file, then:
+
 ```bash
-# from the repository root
+# Apple Silicon / ARM machines
+shasum -a 256 -c tarzan_latest_arm64.tar.gz.sha256      # optional integrity check
+docker load -i tarzan_latest_arm64.tar.gz               # -> Loaded image: tarzan:latest-arm64
+docker run -it --name tarzan tarzan:latest-arm64
+
+# Intel / AMD machines
+shasum -a 256 -c tarzan_latest_amd64.tar.gz.sha256      # optional integrity check
+docker load -i tarzan_latest_amd64.tar.gz               # -> Loaded image: tarzan:latest-amd64
+docker run -it --name tarzan tarzan:latest-amd64
+```
+
+Inside the container, read the guide with `less /root/README.md`.
+Full instructions: [Section 3.2](#32-load-on-the-users-machine) and [Section 4](#4-running-the-container).
+
+**Building the images from source.** From the repository root:
+
+```bash
 ./artifact/build_images.sh                    # builds tarzan:latest-arm64 and tarzan:latest-amd64
                                               # and exports them to artifact/images/*.tar.gz
 docker run -it --name tarzan tarzan:latest-arm64     # (or tarzan:latest-amd64 on Intel/AMD)
@@ -41,7 +60,7 @@ docker run -it --name tarzan tarzan:latest-arm64     # (or tarzan:latest-amd64 o
 | `Dockerfile.dockerignore` | Keeps host build outputs (`cmake-build-*`, `executables`, `output`, `.git`, ...) out of the image. BuildKit uses it automatically. |
 | `build_images.sh` | Helper that builds the arm64 and amd64 images and exports them as `.tar.gz` files. |
 | `ARTIFACT_GUIDE.md` | Guide for the users of the image (benchmark reproduction + handmade examples). It is copied into the image as `/root/README.md`. |
-| `example_project/` | CMake project with three example programs (single TA, network of TA, timed game) and their models. It links the installed TARZAN library and is copied into the image at `/root/tarzan_example_project`. |
+| `example_project/` | CMake project with three example programs (single TA, network of TA, Timed CLTLoc Game) and their models. It links the installed TARZAN library and is copied into the image at `/root/tarzan_example_project`. |
 | `welcome.sh` | Welcome banner shown when an interactive shell starts in the container. It points users to `/root/README.md`. |
 | `images/` | Created by `build_images.sh`. Holds the exported images. Git ignores it. |
 
@@ -56,7 +75,7 @@ docker run -it --name tarzan tarzan:latest-arm64     # (or tarzan:latest-amd64 o
   cache; each exported `.tar.gz` is ~0.5 GB).
 * At least **8 GB of RAM assigned to Docker**. The Boost Spirit parser is compiled with
   `-O3` many times, and each compilation process uses a lot of memory.
-  On Docker Desktop, set this in *Settings → Resources → Memory*.
+  On Docker Desktop, set this in *Settings -> Resources -> Memory*.
 * An internet connection during the build. The build downloads Ubuntu packages and
   Abseil, which `CMakeLists.txt` fetches with `FetchContent`.
 
@@ -66,7 +85,7 @@ To build the amd64 image on an Apple Silicon Mac (or the arm64 image on an x86 m
 Docker must emulate the other CPU:
 
 * **Docker Desktop (macOS / Windows):** works out of the box (QEMU / Rosetta).
-  If Rosetta is available, enable *Settings → General → "Use Rosetta for x86_64/amd64
+  If Rosetta is available, enable *Settings -> General -> "Use Rosetta for x86_64/amd64
   emulation on Apple Silicon"*. It makes the amd64 build much faster.
 * **Linux (Docker Engine):** install the emulators once:
   ```bash
@@ -75,7 +94,7 @@ Docker must emulate the other CPU:
 
 Emulated builds are much slower than native ones. For reference, on an Apple M3 Mac
 (10 CPUs / 24 GB assigned to Docker) the native arm64 build takes about 1.5 minutes and the
-emulated amd64 build 5–9 minutes, plus the time to download the Ubuntu packages.
+emulated amd64 build 5-9 minutes, plus the time to download the Ubuntu packages.
 
 ---
 
@@ -172,12 +191,52 @@ docker save --platform linux/amd64 tarzan:latest-amd64 | gzip > tarzan_latest_am
 
 ### 3.2 Load (on the user's machine)
 
+These are the steps for someone who downloads the images instead of
+building them. Only Docker is needed (Docker Desktop on macOS/Windows, Docker Engine on
+Linux). The repository and the build tools are not needed.
+
+**Step 1. Pick the image that matches your CPU.**
+
+| `uname -m` prints | Machine | File to download |
+|-------------------|---------|------------------|
+| `arm64` or `aarch64` | Apple Silicon Macs, ARM Linux machines | `tarzan_latest_arm64.tar.gz` |
+| `x86_64` | Intel/AMD machines (Linux, Windows, Intel Macs) | `tarzan_latest_amd64.tar.gz` |
+
+On Windows, use the amd64 image (unless the machine has an ARM CPU) and run the commands below
+in PowerShell or in a WSL terminal.
+
+**Step 2. Download** the `.tar.gz` file and its `.sha256` file into the same directory
+(about 0.55 GB).
+
+**Step 3 (optional). Verify the download**, from the directory that contains both files:
+
+```bash
+shasum -a 256 -c tarzan_latest_arm64.tar.gz.sha256     # macOS (or: sha256sum -c ... on Linux)
+```
+
+The command must print `tarzan_latest_arm64.tar.gz: OK`. Use the `amd64` file names on
+Intel/AMD machines.
+
+**Step 4. Load the image into Docker.** `docker load` accepts gzip-compressed archives
+directly, so there is no need to decompress the file:
+
 ```bash
 docker load -i tarzan_latest_arm64.tar.gz     # Apple Silicon / ARM machines
 docker load -i tarzan_latest_amd64.tar.gz     # Intel / AMD machines
 ```
 
-`docker load` accepts gzip-compressed archives directly.
+Loading takes a minute or two. It ends with `Loaded image: tarzan:latest-arm64`
+(or `tarzan:latest-amd64`). The image keeps that name. Check that it is there:
+
+```bash
+docker images tarzan
+```
+
+**Step 5. Run it** as described in [Section 4](#4-running-the-container), e.g.
+`docker run -it --name tarzan tarzan:latest-arm64`.
+
+The `.tar.gz` file is no longer needed once the image is loaded. To remove the image later,
+run `docker rmi tarzan:latest-arm64`.
 
 
 ### 3.3 Snapshot of a modified container
@@ -186,7 +245,7 @@ If you change a running container by hand and want to keep the changes, commit i
 while keeping `bash` as the default command:
 
 ```bash
-docker commit --change 'CMD ["/bin/bash"]' --change 'WORKDIR /TARZAN' \
+docker commit --change 'CMD ["/bin/bash"]' --change 'WORKDIR /root' \
     -m "Describe your changes" <container-name> tarzan:custom-arm64
 ```
 
@@ -251,7 +310,7 @@ performance. For benchmarks, always run the image that matches the host CPU.
 | `/TARZAN/executables/executableFile` | Built from `TARZAN/executableFile.cpp`, a development scratch file for quickly trying things out (not a demo; it does nothing by default). You can edit it and rebuild with `cmake --build /TARZAN/build --target executableFile`. |
 | `/TARZAN/executables/benchmark_executables/` | Forward reachability benchmarks (built with `-DEARLY_EXIT`). |
 | `/TARZAN/executables/backwards_executables/` | Backwards reachability benchmarks (built without `EARLY_EXIT`). |
-| `/TARZAN/executables/games_executables/{production_cell,med_app}/` | Timed games examples. |
+| `/TARZAN/executables/games_executables/{production_cell,med_app}/` | Timed CLTLoc Games examples. |
 | `/TARZAN/TARZAN/benchmarks/models/` | Benchmark models (Liana, Uppaal and TChecker formats). |
 | `/TARZAN/TARZAN/examples/` | Example TA, networks, arenas and CLTLoc formulae. |
 | `/TARZAN/output/` | Results produced by the scripts. |
@@ -353,7 +412,7 @@ cd /TARZAN/TARZAN/benchmarks_backwards/backwards_scripts
 
 Results: `/TARZAN/output/backwards_tarzan_results/`.
 
-### 5.4 Timed games
+### 5.4 Timed CLTLoc Games
 
 ```bash
 cd /TARZAN/TARZAN/benchmarks_games/games_scripts
@@ -405,7 +464,7 @@ Complete, working examples are in `/root/tarzan_example_project` (the same files
 |---------|--------------|
 | `ta_reachability.cpp` | Forward reachability on a single TA. The target location is given **by name** and converted with `getLocationsToInt().at(name)`. |
 | `network_reachability.cpp` | Forward reachability on a network of TA (one `.txt` per automaton in a folder). Targets are given as `automaton.location`. |
-| `timed_game.cpp` | Solves a timed game (arena + CLTLoc formula) and optionally writes the winning strategy graph in `.dot` format. |
+| `timed_game.cpp` | Solves a Timed CLTLoc Game (arena + CLTLoc formula) and optionally writes the winning strategy graph in `.dot` format. |
 
 ```bash
 cd /root/tarzan_example_project
@@ -424,7 +483,7 @@ including how to modify the models and write a new program.
 > flag, `forwardReachability()` (both `region::RTS` and `networkOfTA::RTSNetwork`) prints its
 > results (goal reachable or not, number of regions, time) and then **terminates the program**
 > with `std::quick_exit(EXIT_SUCCESS)`. Code placed after the call never runs. Backward
-> reachability and timed games are not affected. If your program needs the returned regions,
+> reachability and Timed CLTLoc Games are not affected. If your program needs the returned regions,
 > build TARZAN without `EARLY_EXIT`. The backwards executables in `CMakeLists.txt` show how:
 > they compile the library sources directly into the executable.
 
@@ -493,7 +552,7 @@ cd /TARZAN && ./install_library.sh
     The Dockerfile replaces it with `boost::system::error_code`, the type the alias
     stood for. `tck-reach`, the tool used in the benchmarks, is not affected.
 * Containers can only use the CPUs and memory that Docker allows. On Docker Desktop,
-  check *Settings → Resources* before running heavy benchmarks.
+  check *Settings -> Resources* before running heavy benchmarks.
 
 ---
 
