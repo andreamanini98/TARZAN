@@ -673,3 +673,5 @@ Publications:
   DOI: 10.1007/978-3-032-28187-6_10.
 - A. Manini, M. Rossi, and P. San Pietro, "Timed Games Under Environmental Interference with
   Real-Time Objectives", TASE, Springer, pp. 343-349, DOI: 10.1007/978-3-032-30693-7_22.
+- A. Manini, M. Rossi, and P. San Pietro, "Timed Games Under Environmental Interference with
+  Real-Time Objectives", arXiv:2611.06450 [cs.LO], 2026.
