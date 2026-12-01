@@ -221,8 +221,36 @@ def find_formula(sub_exp_name : str) -> str:
     return formula
 
 
+def get_vt_seconds(sub_exp: SubExperiment) -> float:
+    """Return numeric Verification Time (total_time) for comparison, or inf on failure/timeout."""
+    if sub_exp.result.timeout or sub_exp.result.failed or not sub_exp.result.total_time:
+        return float('inf')
+    try:
+        return float(sub_exp.result.total_time)
+    except ValueError:
+        return float('inf')
+
+
+def bold_row_cells(cells: List[str], should_bold: bool) -> List[str]:
+    """Wrap cell contents in \\textbf{...}, leaving Goal Status (last column) untouched."""
+    if not should_bold:
+        return cells
+
+    # Bold all columns except the last one (Goal Status)
+    return [
+        rf"\textbf{{{cell}}}" if idx < len(cells) - 1 else cell
+        for idx, cell in enumerate(cells)
+    ]
+
+
 def generate_latex_table(experiment: Experiment) -> str:
     """Generate a LaTeX table for a single experiment."""
+
+    # 1. Pre-compute Verification Times (VT) grouped by base experiment name and approach
+    vt_map = {}
+    for sub_exp in experiment.sub_experiments:
+        base_name = extract_name_from_sub_exp(sub_exp)
+        vt_map.setdefault(base_name, {})[sub_exp.reachApproach] = get_vt_seconds(sub_exp)
 
     # Start building the LaTeX code
     latex = []
@@ -237,22 +265,9 @@ def generate_latex_table(experiment: Experiment) -> str:
     latex.append(r"\label{tab:" + experiment.name + r"}")
     latex.append(r"\scriptsize")
     latex.append(r"\begin{tabular}{")
-    latex.append(r"    |c|c|c|c|c|c|c|c|c|c|c|")    #p{3cm}
+    latex.append(r"    |c|c|c|c|c|c|c|c|c|c|c|")
     latex.append(r"}")
     latex.append(r"\toprule")
-
-    # Header row 1: Column names
-    #latex.append(r"\multirow{2}{*}{\textbf{N°}}")
-    # latex.append(r"  & \multicolumn{1}{c}{\textbf{VT}}")
-    # latex.append(r"  & \multicolumn{1}{c}{\textbf{ET}}")
-    # latex.append(r"  & \multicolumn{1}{c}{\textbf{Mem (MB)}}")
-    # latex.append(r"  & \multicolumn{1}{c|}{\textbf{\#Iterations}}")
-    # latex.append(r"  & \multicolumn{1}{c|}{\textbf{$S_\varphi$}}")
-    # latex.append(r"  & \multicolumn{1}{c|}{\textbf{$G$}}")
-    # latex.append(r"  & \multicolumn{1}{c|}{\textbf{$C$}}")
-    # latex.append(r"  & \multicolumn{1}{c|}{\textbf{$W$}}")
-    # latex.append(r"  & \multicolumn{1}{c|}{\textbf{Tot Regions}}")
-    # latex.append(r"  & \multicolumn{1}{c|}{\textbf{Goal Status}}")
 
     latex.append(r" \textbf{Approach}")
     latex.append(r" & \textbf{VT (s)}")
@@ -274,7 +289,6 @@ def generate_latex_table(experiment: Experiment) -> str:
     for row_idx, sub_exp in enumerate(experiment.sub_experiments):
 
         exp_name = extract_name_from_sub_exp(sub_exp)
-
         formula = find_formula(exp_name)
 
         if exp_name != currentExp:
@@ -295,21 +309,15 @@ def generate_latex_table(experiment: Experiment) -> str:
         # TARZAN columns
         if sub_exp.result.timeout:
             # TARZAN timeout: TO in VT/ET, --- elsewhere
-            tarzan_data = ["TO", "TO", "---", "---", "---", "---", "---", "---", "---", "---"]
+            approach_str = r"\textit{" + format_name(str(sub_exp.reachApproach.name.lower())) + r"}"
+            tarzan_data = [approach_str, "TO", "TO", "---", "---", "---", "---", "---", "---", "---", "---"]
         elif sub_exp.result.failed:
-            # TARZAN failure (OOM): --- in VT/ET, OOM in Mem, --- in Regions
-            tarzan_data = ["---", "---", "OOM", "---", "---", "---", "---", "---", "---", "---"]
+            # TARZAN failure (OOM): --- in VT/ET, OOM in Mem, --- elsewhere
+            approach_str = r"\textit{" + format_name(str(sub_exp.reachApproach.name.lower())) + r"}"
+            tarzan_data = [approach_str, "---", "---", "OOM", "---", "---", "---", "---", "---", "---", "---"]
         else:
             tarzan_data.append(r"\textit{" + format_name(str(sub_exp.reachApproach.name.lower())) + r"}")
             tarzan_data.append(format_time_value(sub_exp.result.total_time, "---"))
-            # Convert exec time from ms to seconds if available
-            # exec_time_s = "---"
-            # if sub_exp.result.exec_time:
-            #     try:
-            #         # Convert from ms to seconds, then format
-            #         exec_time_s = format_time_value(str(float(sub_exp.result.exec_time) / 1000), "---")
-            #     except:
-            #         exec_time_s = "---"
             tarzan_data.append(format_time_value(sub_exp.result.exec_time, "---"))
             tarzan_data.append(format_value(sub_exp.result.peak_memory, "---"))
             tarzan_data.append(format_value(sub_exp.result.num_iterations, "---"))
@@ -317,13 +325,25 @@ def generate_latex_table(experiment: Experiment) -> str:
             tarzan_data.append(format_value(sub_exp.result.num_regions_G, "---"))
             tarzan_data.append(format_value(sub_exp.result.num_regions_C, "---"))
             tarzan_data.append(format_value(sub_exp.result.num_regions_W, "---"))
-            #tarzan_data.append(format_value(sub_exp.result.num_regions_C_and_W, "---"))
             tarzan_data.append(format_value(sub_exp.result.total_regions, "---"))
-            #tarzan_data.append("---")
             if sub_exp.result.goal_status is not None:
                 tarzan_data.append("\\cellcolor{" + cellColor + "} " + sub_exp.result.goal_status)
             else:
                 tarzan_data.append("---")
+
+        # 2. Check if this approach has a strictly smaller Verification Time than the other
+        times = vt_map.get(exp_name, {})
+        fwd_vt = times.get(ReachabilityApproach.FORWARD, float('inf'))
+        bwd_vt = times.get(ReachabilityApproach.BACKWARD, float('inf'))
+
+        is_winner = False
+        if sub_exp.reachApproach == ReachabilityApproach.FORWARD:
+            is_winner = (fwd_vt < bwd_vt) and (fwd_vt != float('inf'))
+        elif sub_exp.reachApproach == ReachabilityApproach.BACKWARD:
+            is_winner = (bwd_vt < fwd_vt) and (bwd_vt != float('inf'))
+
+        # Apply bolding to the entire row if it won
+        tarzan_data = bold_row_cells(tarzan_data, is_winner)
 
         # Format the row
         latex.append(f"{' & '.join(tarzan_data)} \\\\")
@@ -340,6 +360,7 @@ def generate_latex_table(experiment: Experiment) -> str:
     latex.append("")
 
     return "\n".join(latex)
+
 
 
 def generate_complete_latex_document(tables_content: str) -> str:
