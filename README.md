@@ -102,3 +102,4 @@ For a detailed description of TARZAN, please refer to:
 
 [4] A. Manini, M. Rossi, and P. San Pietro, "Timed Games Under Environmental Interference with Real-Time Objectives", In: Giuseppe De Giacomo, Jianwen Li, and Lili Xiao (eds.), Theoretical Aspects of Software Engineering (TASE), Springer Nature Switzerland, Cham, pp. 343–349, 2027, DOI: <a href="https://doi.org/10.1007/978-3-032-30693-7_22" target="_blank" rel="noopener noreferrer">10.1007/978-3-032-30693-7_22</a>.
 
+[5] A. Manini, M. Rossi, and P. San Pietro, "Timed Games Under Environmental Interference with Real-Time Objectives", arXiv:2611.06450 [cs.LO], 2026. Available: https://arxiv.org/abs/2611.06450.
