@@ -1,0 +1,31 @@
+# Build-context exclusions used by BuildKit when building artifact/Dockerfile
+# (BuildKit picks up "<Dockerfile name>.dockerignore" placed next to the Dockerfile).
+# Host build outputs and IDE files must NOT end up in the image.
+
+.git
+.github
+.idea
+.vscode
+.claude
+.cache
+**/.DS_Store
+build
+debug
+doc
+cmake-build-*
+executables
+output
+output_1
+Adjustements.zip
+adjustements.zip
+CLAUDE.md
+docs/html
+docs/latex
+
+# The artifact/ directory itself is not needed inside /TARZAN (and excluding it
+# keeps edits to README/scripts from invalidating the long compilation layer),
+# except for the files the Dockerfile copies explicitly.
+artifact/*
+!artifact/example_project
+!artifact/welcome.sh
+!artifact/ARTIFACT_GUIDE.md

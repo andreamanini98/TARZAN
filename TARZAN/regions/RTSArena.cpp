@@ -5,6 +5,7 @@
 #include "TARZAN/utilities/function_utilities.h"
 #include "TARZAN/utilities/printing_utilities.h"
 #include <boost/variant/detail/apply_visitor_unary.hpp>
+#include <queue>
 
 #ifdef _OPENMP
 #include <omp.h>

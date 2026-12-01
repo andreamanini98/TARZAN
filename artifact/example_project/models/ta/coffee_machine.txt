@@ -1,0 +1,28 @@
+create automaton coffee_machine
+{
+    clocks
+    {
+        x, y;
+    }
+
+    actions
+    {
+        coin, brew, serve, refund;
+    }
+
+    locations
+    {
+        Idle    <ini: T>,
+        Paid    <ini: F, inv: [(x, <=, 5)]>,
+        Brewing <ini: F, inv: [(y, <=, 3)]>,
+        Goal    <ini: F>;
+    }
+
+    transitions
+    {
+        (Idle,    coin,   [(x, >=, 0)],              [x, y], Paid),
+        (Paid,    brew,   [(x, >=, 1)],              [y],    Brewing),
+        (Paid,    refund, [(x, ==, 5)],              [x],    Idle),
+        (Brewing, serve,  [(y, ==, 3), (x, <=, 7)],  [],     Goal);
+    }
+}
