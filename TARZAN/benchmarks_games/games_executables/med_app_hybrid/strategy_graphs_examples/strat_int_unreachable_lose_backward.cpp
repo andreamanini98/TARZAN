@@ -19,7 +19,7 @@ int main()
     const timed_automaton::ast::timedArena arena = TARZAN::parseTimedArena(arenaPath);
 
     region::RTSArena rts(arena, phi, true);
-    rts.strategyGraphToDot("../../../../output/strategy_graphs/g3.dot", phi, BACKWARD);
+    rts.strategyGraphToDot("../../../../output/strategy_graphs/med_app_hybrid/int_unreachable_lose_bk.dot", phi, BACKWARD);
 
     return 0;
 }
