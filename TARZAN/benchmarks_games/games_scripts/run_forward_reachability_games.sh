@@ -4,8 +4,20 @@
 
 echo "Benchmark Summary for forward reachability games is running."
 
-./run_forward_reach_games_tests.sh 5 production_cell_hybrid
-./run_forward_reach_games_tests.sh 5 shopping_stocks
+NUM_RUNS="$1"
+
+if  [[ ! "$NUM_RUNS" -gt 0 ]]; then
+  echo ""
+  echo "The number of runs to be performed is not specified!"
+  echo "Usage example: $0 5 (Run 5 times)"
+  exit 1
+fi
+
+echo "$NUM_RUNS"
+
+./run_forward_reach_games_tests.sh $NUM_RUNS med_app_hybrid
+./run_forward_reach_games_tests.sh $NUM_RUNS production_cell_hybrid
+./run_forward_reach_games_tests.sh $NUM_RUNS shopping_stocks
 
 echo ""
 echo ""
