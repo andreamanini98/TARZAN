@@ -54,6 +54,8 @@ docker run -it --name tarzan tarzan:latest-arm64     # (or tarzan:latest-amd64 o
 
 ## Contents of this directory
 
+The following table refers to the `artifact` directory structure in the TARZAN repository.
+
 | File | Purpose |
 |------|---------|
 | `Dockerfile` | Recipe for the image. Build it with the **repository root** as build context. |
@@ -92,8 +94,8 @@ Docker must emulate the other CPU:
   docker run --privileged --rm tonistiigi/binfmt --install all
   ```
 
-Emulated builds are much slower than native ones. For reference, on an Apple M3 Mac
-(10 CPUs / 24 GB assigned to Docker) the native arm64 build takes about 1.5 minutes and the
+Emulated builds are much slower than native ones. For reference, on an 8-core Apple M3 Mac
+(Docker Desktop VM with 10 vCPUs and 24 GB of memory) the native arm64 build takes about 1.5 minutes and the
 emulated amd64 build 5-9 minutes, plus the time to download the Ubuntu packages.
 
 ---
@@ -483,9 +485,35 @@ including how to modify the models and write a new program.
 > flag, `forwardReachability()` (both `region::RTS` and `networkOfTA::RTSNetwork`) prints its
 > results (goal reachable or not, number of regions, time) and then **terminates the program**
 > with `std::quick_exit(EXIT_SUCCESS)`. Code placed after the call never runs. Backward
-> reachability and Timed CLTLoc Games are not affected. If your program needs the returned regions,
-> build TARZAN without `EARLY_EXIT`. The backwards executables in `CMakeLists.txt` show how:
-> they compile the library sources directly into the executable.
+> reachability and Timed CLTLoc Games are not affected.
+>
+> The flag is set on the object library in `CMakeLists.txt`
+> (`target_compile_definitions(TARZAN_OBJECTS PUBLIC EARLY_EXIT)`), so every target linking
+> `TARZAN` inherits it. The only targets built without it are the backwards reachability
+> executables (`CMakeLists.txt`, "Collect all .cpp files from backwards_executables directory"):
+> one per file in `TARZAN/benchmarks_backwards/backwards_executables/`, each compiling the library
+> sources (`LIBRARY_SOURCES`) directly instead of linking `libTARZAN.a`. Do not add your own
+> programs to that directory: `run_backwards_tests.sh` runs every executable it finds there.
+>
+> If your program needs the regions returned by `forwardReachability()`, install a second copy
+> of TARZAN without `EARLY_EXIT` in its own directory, `/opt/tarzan_no_early_exit`, and build
+> your project against it. `-UEARLY_EXIT` in `CMAKE_CXX_FLAGS` cancels the `-DEARLY_EXIT` added
+> by `CMakeLists.txt`, so no file has to be edited. The default installation in `/usr/local`
+> (used by the benchmarks) is not overwritten, and the two copies coexist:
+>
+> ```bash
+> cmake -S /TARZAN -B /tmp/tarzan_no_early_exit -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-UEARLY_EXIT"
+> cmake --build /tmp/tarzan_no_early_exit --target TARZAN -j"$(nproc)"
+> # Install headers and libraries under /opt/tarzan_no_early_exit instead of /usr/local:
+> cmake --install /tmp/tarzan_no_early_exit --prefix /opt/tarzan_no_early_exit
+>
+> # Build your project against this copy: CMAKE_PREFIX_PATH tells find_package(TARZAN)
+> # to look in /opt/tarzan_no_early_exit before /usr/local.
+> cd /root/tarzan_example_project
+> cmake -S . -B build_no_early_exit -DCMAKE_PREFIX_PATH=/opt/tarzan_no_early_exit
+> cmake --build build_no_early_exit
+> ./build_no_early_exit/ta_reachability models/ta/coffee_machine.txt Goal   # now also prints the witness region
+> ```
 
 To start your own project, copy the example and change it:
 
@@ -551,6 +579,28 @@ cd /TARZAN && ./install_library.sh
   * `tck-simulate` uses `boost::json::error_code`, an alias that Boost 1.90 removed.
     The Dockerfile replaces it with `boost::system::error_code`, the type the alias
     stood for. `tck-reach`, the tool used in the benchmarks, is not affected.
+* **Time measurements use a monotonic clock on Linux.** Inside Docker Desktop, the wall
+  clock of the Linux VM is periodically re-synchronized with the host clock, also while a
+  benchmark is running. Durations computed from it could be off by a few hundred
+  milliseconds, and some even came out negative (e.g. `Total exec time: -585 ms`). For
+  this reason:
+  * TARZAN measures its verification time (`Total time`) with `std::chrono::steady_clock`
+    (`RTS.cpp`, `RTSArena.cpp`, `networkOfTA/RTSNetwork.cpp`) instead of
+    `std::chrono::high_resolution_clock`. On Linux (libstdc++) the latter is the wall
+    clock, while on macOS (libc++) it was already a monotonic clock, so the results
+    obtained on macOS are not affected.
+  * The benchmark scripts (`helpers/sh_single_ta.sh`, `helpers/sh_network_ta.sh`,
+    `benchmark_tchecker.sh`, `benchmark_uppaal.sh`) measure the total execution time of
+    each run (`Total exec time`) with a `now_ms` function. On Linux, `now_ms` reads
+    `CLOCK_MONOTONIC` through Perl's `Time::HiRes` (included in Ubuntu), because GNU `date`
+    can only read the wall clock. It falls back to `date` when `Time::HiRes` is missing.
+    On macOS the scripts still use `gdate`, as before.
+  * Starting Perl takes slightly longer than starting `date`, so the total execution time
+    of very short runs can be 1-2 ms higher than with `date`. This overhead is the same for
+    all tools.
+  * `generate_latex_tables.py` keeps the sign of the times it reads, so a wrong
+    measurement would appear as a negative number in the tables instead of being
+    silently turned into a positive one.
 * Containers can only use the CPUs and memory that Docker allows. On Docker Desktop,
   check *Settings -> Resources* before running heavy benchmarks.
 
@@ -564,5 +614,6 @@ cd /TARZAN && ./install_library.sh
 | `exec format error` when building/running the foreign architecture | Install emulators (`docker run --privileged --rm tonistiigi/binfmt --install all`) or enable Rosetta in Docker Desktop. |
 | Build fails while cloning TChecker or fetching Abseil (`git clone` error) | Check the internet connection / proxy settings of the Docker daemon, then retry. |
 | `docker save --platform` not recognized | Old Docker version: drop the `--platform` flag (`docker save tarzan:latest-arm64 \| gzip > ...`). |
+| Negative `Total exec time` in `benchmark_summary.txt` (e.g. `-585 ms`) | The results come from an older image, whose scripts timed each run with `date`: that reads the clock of Docker's VM, which Docker re-synchronizes with the host during the run. The current image uses a monotonic clock (see section 6). Run the benchmarks again in a container created from the current image. |
 | Benchmarks much slower than expected | Make sure you are running the image that matches your CPU (arm64 on Apple Silicon), and that Docker can use enough CPUs/RAM. |
 | Results written in the container are lost | The container was started with `--rm`, or no host directory was mounted. See [Sharing files with the host](#sharing-files-with-the-host). |

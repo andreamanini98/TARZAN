@@ -58,7 +58,8 @@ int main(const int argc, char *argv[])
     //
     //    IMPORTANT: the installed libTARZAN.a is compiled with -DEARLY_EXIT (see CMakeLists.txt),
     //    so forwardReachability() terminates the program with std::quick_exit(EXIT_SUCCESS) right
-    //    after printing its results. The code below is only reached when TARZAN is built without EARLY_EXIT.
+    //    after printing its results. The code below is only reached when TARZAN is built without EARLY_EXIT
+    //    (see "Note: EARLY_EXIT" in /root/README.md for how to install such a copy of TARZAN).
     const std::vector<region::Region> result = regionTransitionSystem.forwardReachability(goal, BFS);
 
     if (result.empty())

@@ -552,7 +552,7 @@ bool region::RTSArena::timedReachability(const regionSet &setPhi, regionSet &set
 #ifdef _OPENMP
     const auto start = omp_get_wtime();
 #else
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 #endif
 
     int currentIteration = 0;
@@ -593,7 +593,7 @@ bool region::RTSArena::timedReachability(const regionSet &setPhi, regionSet &set
     const auto duration = end - start;
     std::cout << "Total time:              " << duration * 1000000 << " microseconds" << std::endl;
 #else
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
     const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
     std::cout << "Total time:              " << duration << " microseconds" << std::endl;
 #endif
@@ -622,7 +622,7 @@ bool region::RTSArena::timedNextReachability(const regionSet &setPhi, regionSet 
 #ifdef _OPENMP
     const auto start = omp_get_wtime();
 #else
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 #endif
 
     // Step 1: we must compute the fixpoint over (phi UNTIL psi) without checking for an initial region to be reached.
@@ -675,7 +675,7 @@ bool region::RTSArena::timedNextReachability(const regionSet &setPhi, regionSet 
     const auto duration = end - start;
     std::cout << "Total time:              " << duration * 1000000 << " microseconds" << std::endl;
 #else
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
     const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
     std::cout << "Total time:              " << duration << " microseconds" << std::endl;
 #endif
@@ -700,7 +700,7 @@ bool region::RTSArena::timedSafety(regionSet &setG, std::vector<RegionPtr> &toPr
 #ifdef _OPENMP
     const auto start = omp_get_wtime();
 #else
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 #endif
 
     int currentIteration = 0;
@@ -758,7 +758,7 @@ bool region::RTSArena::timedSafety(regionSet &setG, std::vector<RegionPtr> &toPr
     const auto duration = end - start;
     std::cout << "Total time:             " << duration * 1000000 << " microseconds" << std::endl;
 #else
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
     const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
     std::cout << "Total time:             " << duration << " microseconds" << std::endl;
 #endif
@@ -870,7 +870,7 @@ bool region::RTSArena::solveTimedCLTLocGame(const cltloc::ast::generalCLTLocForm
 #ifdef _OPENMP
     const auto start = omp_get_wtime();
 #else
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 #endif
 
     const bool result = boost::apply_visitor([this]<typename T0>(T0 const &val) -> bool
@@ -922,7 +922,7 @@ bool region::RTSArena::solveTimedCLTLocGame(const cltloc::ast::generalCLTLocForm
     const auto duration = end - start;
     std::cout << "Total time including region generation: " << duration * 1000000 << " microseconds" << std::endl;
 #else
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
     const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
     std::cout << "Total time including region generation: " << duration << " microseconds" << std::endl;
 #endif
@@ -1163,7 +1163,7 @@ bool region::RTSArena::solveTimedCLTLocGame(const cltloc::ast::conjunctionOfForm
 #ifdef _OPENMP
     const auto start = omp_get_wtime();
 #else
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 #endif
 
     bool result{};
@@ -1192,7 +1192,7 @@ bool region::RTSArena::solveTimedCLTLocGame(const cltloc::ast::conjunctionOfForm
     const auto duration = end - start;
     std::cout << "Total time including region generation: " << duration * 1000000 << " microseconds" << std::endl;
 #else
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
     const auto duration = std::chrono::duration_cast<std::chrono::microseconds>(end - start).count();
     std::cout << "Total time including region generation: " << duration << " microseconds" << std::endl;
 #endif

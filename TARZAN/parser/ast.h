@@ -28,8 +28,13 @@
 // The following is the grammar for the Liana DSL used to create Timed Automata.
 // Whether the actions are input or output actions must be specified only in the transitions.
 // T and F are syntax sugar for true and false.
+// Tokens can be separated by any whitespace (spaces, tabs, newlines); comments are not supported.
 // Integer variables in Timed Automata are automatically initialized to 0.
 // To overcome this, a transition can be added to initialize them in the Timed Automaton itself.
+// Boolean constants (T, F, true, false) can only be used in location attributes (ini, urg, com),
+// not in the boolean conditions of transitions.
+// The left-hand side of a comparison cannot start with a parenthesis (it is read as the start of a
+// parenthesized boolean expression): write, e.g., 1 == (i + 1) or i + 1 == 1 instead of (i + 1) == 1.
 // Up to now, we do not deal with parentheses precedence in cltloc formulae.
 //
 //
@@ -63,7 +68,7 @@
 //
 //  <arena_loc_rule> -> <literal> <arena_loc_content_rule>
 //
-//  <arena_loc_content_rule> '<' 'player' ':' <player> ',' <loc_content_rule> '>'
+//  <arena_loc_content_rule> -> '<' 'player' ':' <player> ',' <loc_content_rule> '>'
 //
 //  <player> -> 'c' | 'e'
 //
@@ -77,7 +82,7 @@
 //
 //  <com> -> 'com' ':' <bool>
 //
-//  <inv> -> 'inv' ':' <guard_rule>
+//  <inv> -> 'inv' ':' '[' <clock_constraint_rule> (, <clock_constraint_rule>)* ']'
 //
 //  <bool> -> 'T' | 'F' | 'true' | 'false'
 //
@@ -101,7 +106,7 @@
 //
 //  <comparison_operator> -> '<' | '<=' | '==' | '>=' | '>'
 //
-//  <int> -> '1..9'('0..9')*
+//  <int> -> (eps | '+' | '-') ('0..9')+
 //
 //  <literal> -> ('a..z' | 'A..Z' | '0..9' | '_' )+
 //
@@ -130,9 +135,11 @@
 //
 //  <boolean_and_expr> -> <boolean_term> (<and_op> <boolean_term>)*
 //
-//  <boolean_term> -> '(' <boolean_or_expr> ')' | <comparison_expr> | <bool>
+//  <boolean_term> -> '(' <boolean_or_expr> ')' | <comparison_expr>
 //
-//  <comparison_expr> <arithmetic_expr> <comparison_operator> <arithmetic_expr>
+//  <comparison_expr> -> <comparison_lhs> <comparison_operator> <arithmetic_expr>
+//
+//  <comparison_lhs> -> (<int> | <variable>) (<mult_op> <primary_expr>)* (<add_op> <multiplicative_expr>)*
 //
 //  <or_op> -> '||'
 //
@@ -151,13 +158,13 @@
 //
 //  <pure_disjunct> -> '[' (eps | <literal> (, <literal>)*) ']' ',' '[' (eps | <clock_constraint_rule> (, <clock_constraint_rule>)*) ']'
 //
-//  <unary_cltloc_op> -> 'BOX' | 'DIAMOND'
+//  <unary_cltloc_op> -> 'BOX' | 'DIAMOND' | 'NEXT'
 //
 //  <binary_cltloc_op> -> 'UNTIL'
 //
 //  <conjunction_of_formulae> -> <conjunction_type> <general_cltloc_formula> (<and_op> <general_cltloc_formula>)*
 //
-//  <conjunction_type> -> 'AND_GENERAL' | 'AND_NEXT'
+//  <conjunction_type> -> 'AND_GENERAL' | 'AND_NEXT' | 'NESTED_UNTIL'
 
 
 // Reference examples for expression parser:

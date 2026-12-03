@@ -251,7 +251,7 @@ cd /TARZAN/TARZAN/benchmarks_games/games_scripts
 
 Results go to `/TARZAN/output/games_tarzan_results/<benchmark>/`, one file per experiment.
 Each file reports the winner (`VICTORY` = the controller wins), the time and the peak memory.
-Executables whose name starts with `strat_` also synthesize the winning strategy, which is
+Executables whose name starts with `strat_` also synthesize the corresponding strategy graph, which is
 much more expensive. Some `med_app` strategy experiments take several minutes and a few GB of
 RAM. The games use OpenMP and all the CPUs available to the container.
 
@@ -291,7 +291,7 @@ After running the scripts, `/TARZAN/output` has the following structure:
 ```
 
 - **`latex_results/benchmark_results.pdf`** contains the forward reachability tables,
-  comparing TARZAN and TChecker on every instance: explored regions/states, time and memory.
+  comparing TARZAN and TChecker on every instance: explored regions/states, time, and memory.
   `TO` means timeout, `OOM` means out of memory, `---` means not available. The Uppaal columns
   are empty.
 - **`benchmark_summary.txt`** has far more detail than the tables. Look up an instance by
@@ -304,6 +304,15 @@ After running the scripts, `/TARZAN/output` has the following structure:
   abstraction.
 - The raw `benchmark_*_results` folders can usually be ignored, because the summary
   organizes them better.
+- **Two kinds of time.** The verification time (`Total time` for TARZAN, `Running time` for
+  TChecker) is measured by the tools themselves. The total execution time (`Total exec time`)
+  is measured by the benchmark scripts around the whole process, so it also includes
+  start-up and parsing. Both are measured with a monotonic clock, which is never adjusted.
+  This matters inside Docker: the wall clock of Docker's virtual machine is periodically
+  re-synchronized with the host clock, and durations computed from it could be off by a few
+  hundred milliseconds, or even negative. TARZAN uses `std::chrono::steady_clock`, and the
+  scripts read `CLOCK_MONOTONIC` through a small Perl call (`now_ms` in the scripts), which
+  adds 1-2 ms to the total execution time of each run.
 
 To read the PDF, copy it to your machine (on the host:
 `docker cp tarzan:/TARZAN/output/latex_results/benchmark_results.pdf .`) or use a mounted
@@ -327,7 +336,34 @@ models. The steps below walk through them, then show how to write your own.
 > configuration used for the forward reachability benchmarks. With it, `forwardReachability()`
 > prints its result (`Goal is reachable` / `Goal is not reachable`, the number of explored
 > regions, the time) and then **ends the program**. Code written after that call is never
-> executed. Timed CLTLoc Games are not affected.
+> executed. Backward reachability and Timed CLTLoc Games are not affected.
+>
+> In `/TARZAN/CMakeLists.txt` the flag is set on the library objects
+> (`target_compile_definitions(TARZAN_OBJECTS PUBLIC EARLY_EXIT)`). The only targets built
+> without it are the backwards reachability executables (block "Collect all .cpp files from
+> backwards_executables directory"), which compile the library sources directly instead of
+> linking `libTARZAN.a`. Do not put your own programs in
+> `TARZAN/benchmarks_backwards/backwards_executables/`: `run_backwards_tests.sh` runs every
+> executable built from there.
+>
+> If you need the regions returned by `forwardReachability()`, install a second copy of TARZAN
+> without `EARLY_EXIT` in its own directory, `/opt/tarzan_no_early_exit` (`-UEARLY_EXIT` cancels
+> the flag, no file needs to be edited), and build your project against it. The installation in
+> `/usr/local` used by the benchmarks is not overwritten, and the two copies coexist:
+>
+> ```bash
+> cmake -S /TARZAN -B /tmp/tarzan_no_early_exit -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-UEARLY_EXIT"
+> cmake --build /tmp/tarzan_no_early_exit --target TARZAN -j"$(nproc)"
+> # Install headers and libraries under /opt/tarzan_no_early_exit instead of /usr/local:
+> cmake --install /tmp/tarzan_no_early_exit --prefix /opt/tarzan_no_early_exit
+>
+> # Build your project against this copy: CMAKE_PREFIX_PATH tells find_package(TARZAN)
+> # to look in /opt/tarzan_no_early_exit before /usr/local.
+> cd /root/tarzan_example_project
+> cmake -S . -B build_no_early_exit -DCMAKE_PREFIX_PATH=/opt/tarzan_no_early_exit
+> cmake --build build_no_early_exit
+> ./build_no_early_exit/ta_reachability models/ta/coffee_machine.txt Goal   # also prints the witness region
+> ```
 
 ## B.1 Build the example programs
 
@@ -367,7 +403,7 @@ create automaton coffee_machine
 ```
 
 The file in the project uses one block per line, which is equivalent.
-After a coin, the user has up to 5 time units to start brewing (at least 1 time unit after
+After a coin is inserted, the user has up to 5 time units to start brewing (at least 1 time unit after
 paying), otherwise the coin is refunded. Brewing takes exactly 3 time units, and the coffee
 is served only if at most 7 time units have passed since the coin was inserted.
 
@@ -614,7 +650,12 @@ create automaton <name>
 
 - Clock constraints have the form `(clock, op, constant)` with `op` one of
   `<`, `<=`, `==`, `>=`, `>`.
-- **T** / **F** stand for true / false.
+- **T** / **F** stand for true / false. They can only be used in location attributes
+  (`ini`, `urg`, `com`), not in the Boolean conditions of transitions.
+- The `//` comments in these examples are explanations for this guide only: Liana has no
+  comments, so remove them before parsing. Spaces and line breaks are free.
+- In Boolean conditions, the left-hand side of a comparison cannot start with `(`: write
+  `1 == (i + 1)` or `i + 1 == 1` rather than `(i + 1) == 1`.
 
 **Networks of TA.** Put one automaton per `.txt` file in the same folder. Automata
 synchronize on actions with the same name: `a!` (send) with `a?` (receive), and `a!!` / `a??`

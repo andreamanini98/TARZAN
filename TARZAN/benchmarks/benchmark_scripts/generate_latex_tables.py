@@ -115,17 +115,17 @@ def parse_benchmark_summary(file_path: str) -> List[Experiment]:
                 elif "Total time:" in line and "exec" not in line.lower():
                     time_str = line.split("Total time:")[1].strip()
                     # Extract just the numeric value in seconds
-                    match = re.search(r'([\d.]+)\s*s', time_str)
+                    match = re.search(r'(-?[\d.]+)\s*s', time_str)
                     if match:
                         current_result.total_time = match.group(1)
                 elif "Total exec time:" in line and current_tool == "TARZAN":
                     exec_str = line.split("Total exec time:")[1].strip()
                     # Extract the time value (could be in ms or s format)
-                    match = re.search(r'([\d.]+)\s*ms', exec_str)
+                    match = re.search(r'(-?[\d.]+)\s*ms', exec_str)
                     if match:
                         current_result.exec_time = match.group(1)
                     else:
-                        match = re.search(r'([\d.]+)\s*s', exec_str)
+                        match = re.search(r'(-?[\d.]+)\s*s', exec_str)
                         if match:
                             # Convert seconds to milliseconds
                             current_result.exec_time = str(float(match.group(1)) * 1000)
@@ -167,11 +167,11 @@ def parse_benchmark_summary(file_path: str) -> List[Experiment]:
                 elif "Total exec time:" in line and current_tool == "UPPAAL":
                     exec_str = line.split("Total exec time:")[1].strip()
                     # Extract the time value
-                    match = re.search(r'([\d.]+)\s*ms', exec_str)
+                    match = re.search(r'(-?[\d.]+)\s*ms', exec_str)
                     if match:
                         current_result.uppaal_exec_time = match.group(1)
                     else:
-                        match = re.search(r'([\d.]+)\s*s', exec_str)
+                        match = re.search(r'(-?[\d.]+)\s*s', exec_str)
                         if match:
                             # Convert seconds to milliseconds
                             current_result.uppaal_exec_time = str(float(match.group(1)) * 1000)

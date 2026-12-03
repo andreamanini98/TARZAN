@@ -130,7 +130,7 @@ std::vector<networkOfTA::NetworkRegion> networkOfTA::RTSNetwork::forwardReachabi
     const ssee explorationTechnique) const
 {
     // Starting the timer for measuring computation.
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 
     // Initializing auxiliary data structures for reachability computation.
     std::deque<NetworkRegionPtr> toProcess{};
@@ -188,7 +188,7 @@ std::vector<networkOfTA::NetworkRegion> networkOfTA::RTSNetwork::forwardReachabi
         if (isTargetRegionReached)
         {
             // Ending the timer for measuring computation.
-            const auto end = std::chrono::high_resolution_clock::now();
+            const auto end = std::chrono::steady_clock::now();
 
             std::cout << "Goal is reachable\n";
             std::cout << "Number of regions: " << totalRegions << std::endl;
@@ -265,7 +265,7 @@ std::vector<networkOfTA::NetworkRegion> networkOfTA::RTSNetwork::forwardReachabi
 
     // No target region has been reached if the while loop ends.
     // Ending the timer for measuring computation.
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
 
     std::cout << "Goal is not reachable\n";
     std::cout << "Number of regions: " << totalRegions << std::endl;

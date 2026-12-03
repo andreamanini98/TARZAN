@@ -35,6 +35,18 @@ else
     MEMORY_MULTIPLIER=1024
 fi
 
+# now_ms: current time in milliseconds, used to measure the total execution time of each run.
+# On Linux it reads the monotonic clock (CLOCK_MONOTONIC) through Perl's Time::HiRes, because the
+# wall clock read by `date` can be re-synchronized while a run is in progress (this happens, e.g.,
+# inside the virtual machine of Docker Desktop), giving wrong or even negative durations. The
+# monotonic clock is never adjusted. If Time::HiRes is not available, `date` is used instead.
+# On macOS the original behaviour is kept ($DATE_CMD, i.e., gdate).
+if [[ "$OSTYPE" != "darwin"* ]] && perl -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -e 1 > /dev/null 2>&1; then
+    now_ms() { perl -MTime::HiRes=clock_gettime,CLOCK_MONOTONIC -e 'printf "%d\n", clock_gettime(CLOCK_MONOTONIC) * 1000'; }
+else
+    now_ms() { $DATE_CMD +%s%3N; }
+fi
+
 # Verify date command supports milliseconds
 if ! $DATE_CMD +%s%3N > /dev/null 2>&1; then
     echo "Error: $DATE_CMD command does not support millisecond precision"
@@ -203,10 +215,10 @@ for dir in "${subdirs[@]}"; do
                 # Wrap timeout with /usr/bin/time so we can capture memory even on timeout.
                 # Capture total execution time with millisecond precision inside redirected context
                 {
-                    start=$($DATE_CMD +%s%3N)
+                    start=$(now_ms)
                     $TIME_CMD $TIME_FLAG timeout "$TIMEOUT" "$EXECUTABLE" "$dir" "$BENCHMARK_KEY"
                     exit_code=$?
-                    end=$($DATE_CMD +%s%3N)
+                    end=$(now_ms)
                     exec_time_ms=$((end - start))
                     echo "$exec_time_ms" > "$TEMP_TIMING_FILE"
                     echo "$exit_code" >> "$TEMP_TIMING_FILE"
@@ -224,10 +236,10 @@ for dir in "${subdirs[@]}"; do
             else
                 # No timeout - run normally.
                 {
-                    start=$($DATE_CMD +%s%3N)
+                    start=$(now_ms)
                     $TIME_CMD $TIME_FLAG "$EXECUTABLE" "$dir" "$BENCHMARK_KEY"
                     exit_code=$?
-                    end=$($DATE_CMD +%s%3N)
+                    end=$(now_ms)
                     exec_time_ms=$((end - start))
                     echo "$exec_time_ms" > "$TEMP_TIMING_FILE"
                     echo "$exit_code" >> "$TEMP_TIMING_FILE"

@@ -101,7 +101,7 @@ std::vector<region::Region> region::RTS::forwardReachability(const std::vector<t
                                                              const ssee explorationTechnique) const
 {
     // Starting the timer for measuring computation.
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 
     // Initializing auxiliary data structures for reachability computation.
     std::deque<RegionPtr> toProcess{};
@@ -139,7 +139,7 @@ std::vector<region::Region> region::RTS::forwardReachability(const std::vector<t
         if (isTargetRegionReached)
         {
             // Ending the timer for measuring computation.
-            const auto end = std::chrono::high_resolution_clock::now();
+            const auto end = std::chrono::steady_clock::now();
 
             std::cout << "Goal is reachable\n";
             std::cout << "Number of regions: " << totalRegions << std::endl;
@@ -180,7 +180,7 @@ std::vector<region::Region> region::RTS::forwardReachability(const std::vector<t
 
     // No target region has been reached if the while loop ends.
     // Ending the timer for measuring computation.
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
 
     std::cout << "Goal is not reachable\n";
     std::cout << "Number of regions: " << totalRegions << std::endl;
@@ -222,7 +222,7 @@ std::vector<region::Region> region::RTS::forwardReachability(const int targetLoc
 std::vector<region::Region> region::RTS::backwardReachability(const std::vector<Region> &startingRegions, const ssee explorationTechnique) const
 {
     // Starting the timer for measuring computation.
-    const auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::steady_clock::now();
 
     // Initializing auxiliary data structures for reachability computation.
     std::deque<RegionPtr> toProcess{};
@@ -270,7 +270,7 @@ std::vector<region::Region> region::RTS::backwardReachability(const std::vector<
         if (isInitialRegionReached)
         {
             // Ending the timer for measuring computation.
-            const auto end = std::chrono::high_resolution_clock::now();
+            const auto end = std::chrono::steady_clock::now();
 
             std::cout << "An initial region is reachable\n";
             std::cout << "Number of regions: " << totalRegions << std::endl;
@@ -335,7 +335,7 @@ std::vector<region::Region> region::RTS::backwardReachability(const std::vector<
 
     // No initial region has been reached if the while loop ends.
     // Ending the timer for measuring computation.
-    const auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::steady_clock::now();
 
     std::cout << "An initial region is not reachable\n";
     std::cout << "Number of regions: " << totalRegions << std::endl;
