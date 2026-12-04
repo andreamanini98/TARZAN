@@ -1,1 +1,1 @@
-$\lozenge (q_int)$
+$\lozenge (q_{int})$

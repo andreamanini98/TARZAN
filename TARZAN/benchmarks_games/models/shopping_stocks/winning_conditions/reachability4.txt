@@ -1,0 +1,1 @@
+(([wake_up, active, moving_i, refilling, finishing, stopping, stuck], [(x, >=, 35)]) UNTIL ([completed], [(y, >, 60)]))
