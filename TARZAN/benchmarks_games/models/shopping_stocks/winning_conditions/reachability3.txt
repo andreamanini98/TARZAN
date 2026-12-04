@@ -1,1 +1,1 @@
-(([wake_up, active, moving_i, refilling, finishing, stopping, moving], [(x, >=, 35)]) UNTIL ([completed], [(y, <, 50)]))
+(([wake_up, active, moving_i, refilling, finishing, stopping, moving], [(x, <=, 35)]) UNTIL ([completed], [(y, <, 50)]))
