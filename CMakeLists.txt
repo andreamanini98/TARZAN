@@ -8,7 +8,7 @@ get_filename_component(ProjectId ${CMAKE_CURRENT_SOURCE_DIR} NAME)
 
 # Setting project information.
 project(${ProjectId}
-        VERSION 0.1.0
+        VERSION 1.0.0
         DESCRIPTION "TARZAN: Timed Automata Region and Zone library for real-time systems ANalysis"
         LANGUAGES CXX)
 
