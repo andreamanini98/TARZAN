@@ -8,8 +8,8 @@ TARZAN (Timed Automata Region and Zone library for real-time systems ANalysis) i
 Although zones are the de facto standard in the formal verification of TA, TARZAN exhibits superior performance on TA having punctual guards (i.e., guards restricted to equality constraints) and on closed TA.
 Consequently, integrating TARZAN into existing zone-based state-of-the-art tools has the potential to significantly enhance their overall verification capabilities.
 
-TARZAN currently supports forward and backward reachability analysis of Timed Automata and Timed Games solving.
-More information about the supported Timed Games variants in the wiki.
+TARZAN currently supports forward and backward reachability analysis of TA and Timed CLTLoc Games solving.
+More information about the supported Timed Games variants is contained in the wiki.
 
 
 
@@ -20,21 +20,17 @@ More information about the supported Timed Games variants in the wiki.
 | O/S              | Status |
 |------------------|:------:|
 | macOS            | ✅     |
-| Linux            | ⚠️     |
+| Linux            | ✅     |
 | Windows          | ❌    |
-
-**Warning:** TARZAN have been developed and tested on macOS Sequoia 15.6.1, but should work on Linux (this may require adjusting the CMakeLists.txt file).
-A complete test on Linux is deferred to future work.
-A working CMakeLists.txt file for Linux is under development and will be soon updated.
 
 
 ## Prerequisites
 
 TARZAN needs the following dependencies to be installed:
-- <a href="https://www.boost.org" target="_blank" rel="noopener noreferrer">Boost libraries</a> v. 1.89.0 (previous versions should work as well, though they have not been tested; on macOS, suggested installation via Homebrew).
-- <a href="https://abseil.io" target="_blank" rel="noopener noreferrer">Abseil libraries</a> v. 20250814.1 (previous versions should work as well, though they have not been tested; on macOS, suggested installation via Homebrew).
-- <a href="https://cmake.org" target="_blank" rel="noopener noreferrer">CMake</a> v. 3.31 (minimum required version).
-- A C++20 compatible compiler (should also support OpenMP, e.g., Clang).
+- <a href="https://www.boost.org" target="_blank" rel="noopener noreferrer">Boost libraries</a> v. 1.90.0 (previous versions should work as well, though they have not been tested; on macOS, suggested installation via Homebrew).
+- <a href="https://abseil.io" target="_blank" rel="noopener noreferrer">Abseil libraries</a> v. 20240722.0 (previous versions should work as well, though they have not been tested; on macOS, suggested installation via Homebrew).
+- <a href="https://cmake.org" target="_blank" rel="noopener noreferrer">CMake</a> v. 3.22 (minimum required version).
+- A C++20 compatible compiler (should also support OpenMP, e.g., Clang is suggested).
 - Python v. 3.10 (required for benchmark summary generation).
 - A proper LaTeX distributon (required for benchmark summary generation).
 - <a href="https://graphviz.org" target="_blank" rel="noopener noreferrer">Graphviz</a> (every version should work, required for the visualization of Strategy Graphs).
@@ -69,13 +65,14 @@ If the installation is left to default, TARZAN will be installed in the followin
 - `/usr/local/lib/libTARZAN.a`: this is the library archive.
 
 Note that the above paths refer to macOS running on an Apple Silicon chip (Intel-based macOS paths may differ).
+More information about installation is provided in the wiki.
 
 
 # Using TARZAN
 
 Assuming TARZAN has been installed as described above, using it in a CMake project requires the following steps:
 
-1. Add these lines to the CMakeLists.txt file inside your new project (f TARZAN has been installed in a custom directory, it may be necessary to also specify the corresponding path in your CMakeLists.txt file.):
+1. Add these lines to the CMakeLists.txt file inside your new project (if TARZAN has been installed in a custom directory, it may be necessary to also specify the corresponding path in your CMakeLists.txt file):
    ```cmake
    find_package(TARZAN REQUIRED)
    target_link_libraries(your_project_name PRIVATE TARZAN::TARZAN)
