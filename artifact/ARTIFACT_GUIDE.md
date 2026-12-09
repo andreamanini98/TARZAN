@@ -251,9 +251,11 @@ cd /TARZAN/TARZAN/benchmarks_games/games_scripts
 
 Results go to `/TARZAN/output/games_tarzan_results/<benchmark>/`, one file per experiment.
 Each file reports the winner (`VICTORY` = the controller wins), the time and the peak memory.
-Executables whose name starts with `strat_` also synthesize the corresponding strategy graph, which is
-much more expensive. Some `med_app` strategy experiments take several minutes and a few GB of
-RAM. The games use OpenMP and all the CPUs available to the container.
+Executables whose name starts with `strat_` also synthesize the corresponding strategy graph. Each experiment is also run once more as an unmeasured warm-up, so
+`<num_runs>` = 1 executes every experiment twice. `production_cell` completes in seconds, but
+some `med_app` strategy experiments take more than 15 minutes per run and a few GB of RAM
+(on an Apple M3 Mac with 10 CPUs assigned to Docker): `med_app` can take more than an hour in
+total. The games use OpenMP and all the CPUs available to the container.
 
 A single game can be run from its own directory (the models are referenced with relative
 paths):
@@ -293,7 +295,10 @@ After running the scripts, `/TARZAN/output` has the following structure:
 - **`latex_results/benchmark_results.pdf`** contains the forward reachability tables,
   comparing TARZAN and TChecker on every instance: explored regions/states, time, and memory.
   `TO` means timeout, `OOM` means out of memory, `---` means not available. The Uppaal columns
-  are empty.
+  are empty. A run killed by the operating system because the container ran out of memory
+  appears instead as `ERROR: Execution failed` in the summary and `---` in the tables. With
+  24 GB of RAM this happens, for example, to TChecker on the largest `medicalWorkflow`
+  instances.
 - **`benchmark_summary.txt`** has far more detail than the tables. Look up an instance by
   searching for its name (e.g. `/flower` in `less`).
 - Some benchmark families have no TChecker version of their models: `bando`, `fas`,
