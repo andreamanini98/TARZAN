@@ -28,7 +28,7 @@ More information about the supported Timed Games variants is contained in the wi
 
 TARZAN needs the following dependencies to be installed:
 - <a href="https://www.boost.org" target="_blank" rel="noopener noreferrer">Boost libraries</a> v. 1.90.0 (previous versions should work as well, though they have not been tested; on macOS, suggested installation via Homebrew).
-- <a href="https://abseil.io" target="_blank" rel="noopener noreferrer">Abseil libraries</a> v. 20240722.0 (previous versions should work as well, though they have not been tested; on macOS, suggested installation via Homebrew).
+- <a href="https://abseil.io" target="_blank" rel="noopener noreferrer">Abseil libraries</a> v. 20240722.0 (previous versions should work as well, though they have not been tested; automatically downloaded with FetchContent).
 - <a href="https://cmake.org" target="_blank" rel="noopener noreferrer">CMake</a> v. 3.22 (minimum required version).
 - A C++20 compatible compiler (should also support OpenMP, e.g., Clang is suggested).
 - Python v. 3.10 (required for benchmark summary generation).
