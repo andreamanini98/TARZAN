@@ -1,1 +1,1 @@
-(DIAMOND ([waiting], [(x, >, 30), (y, <=, 70)]))
+(DIAMOND ([waiting], [(x, >=, 30), (y, <=, 70)]))
