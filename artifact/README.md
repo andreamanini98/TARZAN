@@ -24,7 +24,8 @@ The same Dockerfile builds images for both **arm64** (Apple Silicon, ARM servers
 
 ### TL;DR
 
-**Using the published images.** Download the tarball that matches your CPU,
+**Using the published images.** The images are published on Zenodo:
+<https://doi.org/10.5281/zenodo.24786313>. Download the tarball that matches your CPU,
 together with its `.sha256` file, then:
 
 ```bash
@@ -74,7 +75,7 @@ The following table refers to the `artifact` directory structure in the TARZAN r
   * macOS / Windows: Docker Desktop.
   * Linux: Docker Engine + the `buildx` plugin.
 * About **5 GB of free disk space** for each architecture (each image is ~1.8 GB, plus build
-  cache; each exported `.tar.gz` is ~0.5 GB).
+  cache; each exported `.tar.gz` is almost 0.6 GB).
 * At least **8 GB of RAM assigned to Docker**. The Boost Spirit parser is compiled with
   `-O3` many times, and each compilation process uses a lot of memory.
   On Docker Desktop, set this in *Settings -> Resources -> Memory*.
@@ -207,8 +208,8 @@ Linux). The repository and the build tools are not needed.
 On Windows, use the amd64 image (unless the machine has an ARM CPU) and run the commands below
 in PowerShell or in a WSL terminal.
 
-**Step 2. Download** the `.tar.gz` file and its `.sha256` file into the same directory
-(about 0.55 GB).
+**Step 2. Download** the `.tar.gz` file and its `.sha256` file from Zenodo
+(<https://doi.org/10.5281/zenodo.24786313>) into the same directory (almost 0.6 GB).
 
 **Step 3 (optional). Verify the download**, from the directory that contains both files:
 
@@ -502,10 +503,21 @@ including how to modify the models and write a new program.
 > (used by the benchmarks) is not overwritten, and the two copies coexist:
 >
 > ```bash
-> cmake -S /TARZAN -B /tmp/tarzan_no_early_exit -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-UEARLY_EXIT"
-> cmake --build /tmp/tarzan_no_early_exit --target TARZAN -j"$(nproc)"
+> # Work on a copy of the sources: CMakeLists.txt always writes the libraries into
+> # <sources>/output/TARZAN/lib, so building from /TARZAN would overwrite the EARLY_EXIT
+> # library of the default build (and relink the benchmarks against the new one).
+> mkdir -p /tmp/tarzan_no_early_exit_src
+> cd /TARZAN && cp -r $(ls -A | grep -v -x -e build -e output -e executables) /tmp/tarzan_no_early_exit_src/
+> cd /tmp/tarzan_no_early_exit_src
+>
+> # Build the library and Abseil (the install step needs all Abseil libraries):
+> cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-UEARLY_EXIT"
+> cmake --build build --target TARZAN -j"$(nproc)"
+> cmake --build build/_deps/abseil-cpp-build -j"$(nproc)"
+>
 > # Install headers and libraries under /opt/tarzan_no_early_exit instead of /usr/local:
-> cmake --install /tmp/tarzan_no_early_exit --prefix /opt/tarzan_no_early_exit
+> cmake --install build --prefix /opt/tarzan_no_early_exit
+>
 >
 > # Build your project against this copy: CMAKE_PREFIX_PATH tells find_package(TARZAN)
 > # to look in /opt/tarzan_no_early_exit before /usr/local.

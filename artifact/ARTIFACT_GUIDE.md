@@ -352,10 +352,21 @@ models. The steps below walk through them, then show how to write your own.
 > `/usr/local` used by the benchmarks is not overwritten, and the two copies coexist:
 >
 > ```bash
-> cmake -S /TARZAN -B /tmp/tarzan_no_early_exit -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-UEARLY_EXIT"
-> cmake --build /tmp/tarzan_no_early_exit --target TARZAN -j"$(nproc)"
+> # Work on a copy of the sources: CMakeLists.txt always writes the libraries into
+> # <sources>/output/TARZAN/lib, so building from /TARZAN would overwrite the EARLY_EXIT
+> # library of the default build (and relink the benchmarks against the new one).
+> mkdir -p /tmp/tarzan_no_early_exit_src
+> cd /TARZAN && cp -r $(ls -A | grep -v -x -e build -e output -e executables) /tmp/tarzan_no_early_exit_src/
+> cd /tmp/tarzan_no_early_exit_src
+>
+> # Build the library and Abseil (the install step needs all Abseil libraries):
+> cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-UEARLY_EXIT"
+> cmake --build build --target TARZAN -j"$(nproc)"
+> cmake --build build/_deps/abseil-cpp-build -j"$(nproc)"
+>
 > # Install headers and libraries under /opt/tarzan_no_early_exit instead of /usr/local:
-> cmake --install /tmp/tarzan_no_early_exit --prefix /opt/tarzan_no_early_exit
+> cmake --install build --prefix /opt/tarzan_no_early_exit
+>
 >
 > # Build your project against this copy: CMAKE_PREFIX_PATH tells find_package(TARZAN)
 > # to look in /opt/tarzan_no_early_exit before /usr/local.
@@ -383,8 +394,16 @@ The model `models/ta/coffee_machine.txt` describes a coffee machine with two clo
 ```
 create automaton coffee_machine
 {
-    clocks      { x, y; }
-    actions     { coin, brew, serve, refund; }
+    clocks
+    {
+        x, y;
+    }
+
+    actions
+    {
+        coin, brew, serve, refund;
+    }
+
     locations
     {
         Idle    <ini: T>,
@@ -392,6 +411,7 @@ create automaton coffee_machine
         Brewing <ini: F, inv: [(y, <=, 3)]>,
         Goal    <ini: F>;
     }
+
     transitions
     {
         (Idle,    coin,   [(x, >=, 0)],              [x, y], Paid),
@@ -402,7 +422,6 @@ create automaton coffee_machine
 }
 ```
 
-The file in the project uses one block per line, which is equivalent.
 After a coin is inserted, the user has up to 5 time units to start brewing (at least 1 time unit after
 paying), otherwise the coin is refunded. Brewing takes exactly 3 time units, and the coffee
 is served only if at most 7 time units have passed since the coin was inserted.
