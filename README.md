@@ -91,7 +91,7 @@ For a detailed description of TARZAN, please refer to:
 
 # Publications
 
-[1] A. Manini, M. Rossi, and P. San Pietro, "TARZAN: A Region-Based Library for Forward and Backward Reachability of Timed Automata (Extended Version)", arXiv:2602.15435 [cs.FL], 2026. Available: https://arxiv.org/abs/2602.15435
+[1] A. Manini, M. Rossi, and P. San Pietro, "TARZAN: A Region-Based Library for Forward and Backward Reachability of Timed Automata", arXiv:2602.15435v2 [cs.FL], 2026. Available: https://arxiv.org/abs/2602.15435v2
 
 [2] A. Manini, M. Rossi, and P. San Pietro, "TARZAN: A Region-Based Library for Forward and Backward Reachability of Timed Automata", In: Laura Bocchi and Burcu Kulahcioglu Ozkan (eds.), Formal Techniques for Distributed Objects, Components, and Systems (FORTE), Springer Nature Switzerland, Cham, pp. 161–178, 2026, DOI: <a href="https://doi.org/10.1007/978-3-032-28187-6_10" target="_blank" rel="noopener noreferrer">10.1007/978-3-032-28187-6_10</a>.
 
