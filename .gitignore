@@ -48,3 +48,8 @@
 compile_commands.json
 
 CLAUDE.md
+
+# Ignoring manual
+/docs/manual/latex
+/docs/manual/wiki
+/docs/manual/*.pdf
