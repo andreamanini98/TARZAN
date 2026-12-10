@@ -81,8 +81,9 @@ APPENDICES = [
 # last appendix and summarised in a copyright notice on the back of the title page.
 LICENSE_FILE = "LICENSE"
 
-# Logo for the title page: the first file that exists is used (vector version first).
-LOGO_SOURCES = [HERE / "assets" / "tarzan-logo.pdf", REPO_ROOT / "tlogo.png"]
+# Logo for the title page: the first file that exists is used. The original PNG logo of
+# the repository comes first; assets/tarzan-logo.pdf is a vector tracing of it.
+LOGO_SOURCES = [REPO_ROOT / "tlogo.png", HERE / "assets" / "tarzan-logo.pdf"]
 
 HOME_PAGE = "Home"
 HOME_CHAPTER_TITLE = "Introduction"
