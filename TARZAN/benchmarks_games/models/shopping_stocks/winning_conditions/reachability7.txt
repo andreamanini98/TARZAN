@@ -1,1 +1,1 @@
-(([wake_up, moving_i, refilling, finishing, stopping, moving, waiting, stuck, completed], []) UNTIL ([sleep], [(y, =, 1000)]))
+(DIAMOND ([sleep], [(y, ==, 200)]))
