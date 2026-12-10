@@ -1,0 +1,1 @@
+$\lozenge (waiting \wedge x \geq 30 \wedge y \leq 70)$

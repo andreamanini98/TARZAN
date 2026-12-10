@@ -1,0 +1,1 @@
+$(\neg waiting \wedge x \geq 2) \bigcup (completed \wedge y > 60)$

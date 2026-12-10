@@ -1,0 +1,1 @@
+$(\neg active) \bigcup (completed \wedge y \leq 45)$
