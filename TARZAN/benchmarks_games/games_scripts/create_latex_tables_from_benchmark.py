@@ -41,6 +41,7 @@ class BenchmarkResult:
 
         # Common fields
         self.timeout: bool = False
+        self.outOfMemory: bool = False
         self.failed: bool = False
 
 
@@ -97,12 +98,16 @@ def parse_benchmark_summary(file_path: str) -> List[Experiment]:
             elif "TIMEOUT" in line and current_result:
                 current_result.timeout = True
 
+            # Check for OOM errors
+            elif "OOM" in line and current_result:
+                current_result.outOfMemory = True
+
             # Check for failed status (OOM or other errors)
             elif "Status:" in line and "FAILED" in line and current_result:
                 current_result.failed = True
 
             # Parse data fields
-            elif current_result and not current_result.timeout:
+            elif current_result and not current_result.timeout and not current_result.outOfMemory:
                 # TARZAN fields
                 if "Number of starting regions:" in line:
                     current_result.num_starting_regions = line.split("Number of starting regions:")[1].strip()

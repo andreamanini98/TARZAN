@@ -1,0 +1,1 @@
+$(y \leq 400) \bigcup (active \wedge y \geq 300)$

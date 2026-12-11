@@ -1,0 +1,1 @@
+$(y \leq 80) \bigcup (active \wedge y \geq 70)$

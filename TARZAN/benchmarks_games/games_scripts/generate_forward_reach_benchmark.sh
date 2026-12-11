@@ -103,9 +103,11 @@ EOF
             cat >> "$SUMMARY_FILE" << EOF
 --- TOOL: TARZAN ---
 EOF
-            # Check for timeout or error.
+            # Check for timeout or segmentation fault or error.
             if grep -q "TIMEOUT:" "$tarzan_file" 2>/dev/null; then
                 echo "TIMEOUT: Execution exceeded time limit" >> "$SUMMARY_FILE"
+            elif grep -q "OOM (SIGKILL)" "$tarzan_file" 2>/dev/null; then
+                echo "OOM (SIGKILL): Execution exceeded memory limits" >> "$SUMMARY_FILE"
             elif grep -q "ERROR:" "$tarzan_file" 2>/dev/null; then
                 echo "ERROR: Execution failed" >> "$SUMMARY_FILE"
                 grep "ERROR:" "$tarzan_file" >> "$SUMMARY_FILE"
