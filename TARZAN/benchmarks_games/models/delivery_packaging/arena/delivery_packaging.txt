@@ -1,0 +1,56 @@
+create arena delivery_packaging
+{
+    clocks
+    {
+        x, y;
+    }
+
+    actions
+    {
+        onStart, onFetch, toBox, deliver, fix, onWait, onDrive, onReceive, onRestart, repair, onRestore, onResume, inStock;
+    }
+
+    locations
+    {
+        start    <player: c, <ini: T>>,
+        refund   <player: c, <ini: T>>,
+        article_fetch <player: c, <ini: F>, <inv: (x, <=, 5)>>,
+        envelope  <player: c, <ini: F>>,
+        repair_article   <player: c, <ini: F>>,
+        boxing <player: c, <ini: F>>,
+        fixing  <player: e, <ini: F>, <inv: (x, <, 10)>>,
+        delivering   <player: c, <ini: F>>,
+        waiting   <player: e, <ini: F>>,
+        driving   <player: c, <ini: F>>,
+        order_fetch   <player: c, <ini: F>>,
+        restoring   <player: c, <ini: F>>,
+        damage   <player: e, <ini: F>>,
+        ready   <player: c, <ini: F>, <inv: (x, >=, 7)>>,
+        stocking   <player: c, <ini: F>>,;
+    }
+
+    transitions
+    {
+        (start,   onStart,   [],                            [x], article_fetch),
+        (refund,    onFetch,        [],                            [], repair_article),
+        (article_fetch,  onFetch,       [],                  [], repair_article),
+        (article_fetch, onFetch,      [],      [], enveloping),
+        (enveloping, toBox,      [(x, ==, 7)],                 [x], boxing),
+        (boxing, deliver,    [(x, >=, 9)],    [], delivering),
+        (boxing,  deliver,        [(x, ==, 7), (x, >, 8), (x, <=, 9)],                  [x], fixing),
+        (fixing,  fix,        [],                  [], delivering),
+        (fixing,  fix,        [(x, >=, 3)],    [x], fixing),
+        (delivering,    onWait,     [(x, >=, 10)],    [], waiting),
+        (waiting,   onDrive,      [(x, >=, 10), (x, <, 13)],                 [], driving),
+        (waiting,   onReceive,      [(x, >=, 13)],                 [x], order_fetch),
+        (driving,     onDrive,      [(x, >=, 5)],                 [x], driving),
+        (order_fetch, onRestart,        [],                 [x], start),
+        (repair_article, repair,        [(x, ==, 6)],                 [x], restoring),
+        (restoring, onRestore,        [(x, >=, 6)],                 [], ready),
+        (restoring, onRestore,        [(x, <, 2), (x, >=, 4), (x, <=, 5)],                 [], damage),
+        (ready, toBox,        [(x, ==, 9)],                 [], boxing),
+        (ready, inStock,        [(x, >=, 10)],                 [], stocking),
+        (stocking, inStock,        [(x, >=, 2)],                 [x], stocking),
+        (damage,     onResume,   [(x, >=, 4)],                            [], repair_article);
+    }
+}
