@@ -1,2 +1,1 @@
 $(\neg finishing \wedge y \leq 400) \bigcup (refilling \wedge y > 300)$
-(([wake_up, active, moving_i, refilling, stopping, moving], [(y, <=, 400)]) UNTIL ([refilling], [(y, >, 300)]))
