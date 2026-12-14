@@ -1,3 +1,1 @@
-$\lozenge (sleep \wedge y = 200)$
-(([wake_up, active, moving_i, refilling, finishing, stopping, moving, waiting, completed], []) UNTIL ([sleep], [(y, ==, 200)]))
-$(y \leq 400) \bigcup (active \wedge y \geq 300)$
+$(\neg sleep) \bigcup (sleep \wedge y = 200)$
