@@ -14,18 +14,18 @@ create arena delivery_packaging
     {
         start    <player: c, <ini: T>>,
         refund   <player: c, <ini: T>>,
-        article_fetch <player: c, <ini: F>, <inv: (x, <=, 5)>>,
+        article_fetch <player: c, <ini: F, inv: [(x, <=, 5)]>>,
         envelope  <player: c, <ini: F>>,
         repair_article   <player: c, <ini: F>>,
         boxing <player: c, <ini: F>>,
-        fixing  <player: e, <ini: F>, <inv: (x, <, 10)>>,
+        fixing  <player: e, <ini: F, inv: [(x, <, 10)]>>,
         delivering   <player: c, <ini: F>>,
         waiting   <player: e, <ini: F>>,
         driving   <player: c, <ini: F>>,
         order_fetch   <player: c, <ini: F>>,
         restoring   <player: c, <ini: F>>,
         damage   <player: e, <ini: F>>,
-        ready   <player: c, <ini: F>, <inv: (x, >=, 7)>>,
+        ready   <player: c, <ini: F, inv: [(x, >=, 7)]>>,
         stocking   <player: c, <ini: F>>,;
     }
 
