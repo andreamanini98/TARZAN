@@ -577,6 +577,82 @@ if (GAMES_EXECUTABLES)
 endif ()
 
 
+# Collect all .cpp files from games_executables/delivery_packaging directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/delivery_packaging/*.cpp)
+
+# Create games executables in executables/games_executables/delivery_packaging subdirectory.
+if (GAMES_EXECUTABLES)
+    foreach (source IN LISTS GAMES_EXECUTABLES)
+        get_filename_component(executable_name ${source} NAME_WE)
+        add_executable(${executable_name} ${source})
+
+        # Targeting the source with libraries.
+        target_link_libraries(${executable_name} PRIVATE TARZAN)
+
+        # Set output directory to executables/games_executable/delivery_packaging.
+        set_target_properties(${executable_name} PROPERTIES
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/delivery_packaging)
+    endforeach ()
+endif ()
+
+
+# Collect all .cpp files from games_executables/delivery_packaging/completed_examples directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/delivery_packaging/completed_examples/*.cpp)
+
+# Create games executables in executables/games_executables/delivery_packaging/completed_examples subdirectory.
+if (GAMES_EXECUTABLES)
+    foreach (source IN LISTS GAMES_EXECUTABLES)
+        get_filename_component(executable_name ${source} NAME_WE)
+        add_executable(${executable_name} ${source})
+
+        # Targeting the source with libraries.
+        target_link_libraries(${executable_name} PRIVATE TARZAN)
+
+        # Set output directory to executables/games_executable/delivery_packaging/completed_examples.
+        set_target_properties(${executable_name} PROPERTIES
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/delivery_packaging/completed_examples)
+    endforeach ()
+endif ()
+
+
+# Collect all .cpp files from games_executables/delivery_packaging/strategy_graphs_examples directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/delivery_packaging/strategy_graphs_examples/*.cpp)
+
+# Create games executables in executables/games_executables/delivery_packaging/strategy_graphs_examples subdirectory.
+if (GAMES_EXECUTABLES)
+    foreach (source IN LISTS GAMES_EXECUTABLES)
+        get_filename_component(executable_name ${source} NAME_WE)
+        add_executable(${executable_name} ${source})
+
+        # Targeting the source with libraries.
+        target_link_libraries(${executable_name} PRIVATE TARZAN)
+
+        # Set output directory to executables/games_executable/delivery_packaging/strategy_graphs_examples.
+        set_target_properties(${executable_name} PROPERTIES
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/delivery_packaging/strategy_graphs_examples)
+    endforeach ()
+endif ()
+
+
+# Collect all .cpp files from games_executables/delivery_packaging/legacy_examples directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/delivery_packaging/legacy_examples/*.cpp)
+
+# Create games executables in executables/games_executables/delivery_packaging/legacy_examples subdirectory.
+if (GAMES_EXECUTABLES)
+    foreach (source IN LISTS GAMES_EXECUTABLES)
+        get_filename_component(executable_name ${source} NAME_WE)
+        add_executable(${executable_name} ${source})
+
+        # Targeting the source with libraries.
+        target_link_libraries(${executable_name} PRIVATE TARZAN)
+
+        # Set output directory to executables/games_executable/delivery_packaging/legacy_examples.
+        set_target_properties(${executable_name} PROPERTIES
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/delivery_packaging/legacy_examples)
+    endforeach ()
+endif ()
+
+
 # Add permissions to the install_library.sh script.
 execute_process(COMMAND chmod 777 ${CMAKE_CURRENT_SOURCE_DIR}/install_library.sh)
 

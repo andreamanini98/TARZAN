@@ -26,7 +26,7 @@ create arena delivery_packaging
         restoring   <player: c, <ini: F>>,
         damage   <player: e, <ini: F>>,
         ready   <player: c, <ini: F, inv: [(x, >=, 7)]>>,
-        stocking   <player: c, <ini: F>>,;
+        stocking   <player: c, <ini: F>>;
     }
 
     transitions
@@ -35,7 +35,7 @@ create arena delivery_packaging
         (refund,    onFetch,        [],                            [], repair_article),
         (article_fetch,  onFetch,       [],                  [], repair_article),
         (article_fetch, onFetch,      [],      [], enveloping),
-        (enveloping, toBox,      [(x, ==, 7)],                 [x], boxing),
+        (enveloping, toBox,      [(x, ==, 7)],                 [], boxing),
         (boxing, deliver,    [(x, >=, 9)],    [], delivering),
         (boxing,  deliver,        [(x, ==, 7), (x, >, 8), (x, <=, 9)],                  [x], fixing),
         (fixing,  fix,        [],                  [], delivering),
@@ -46,10 +46,10 @@ create arena delivery_packaging
         (driving,     onDrive,      [(x, >=, 5)],                 [x], driving),
         (order_fetch, onRestart,        [],                 [x], start),
         (repair_article, repair,        [(x, ==, 6)],                 [x], restoring),
-        (restoring, onRestore,        [(x, >=, 6)],                 [], ready),
+        (restoring, onRestore,        [(x, >, 6)],                 [], ready),
         (restoring, onRestore,        [(x, <, 2), (x, >=, 4), (x, <=, 5)],                 [], damage),
         (ready, toBox,        [(x, ==, 9)],                 [], boxing),
-        (ready, inStock,        [(x, >=, 10)],                 [], stocking),
+        (ready, inStock,        [(x, >, 10)],                 [], stocking),
         (stocking, inStock,        [(x, >=, 2)],                 [x], stocking),
         (damage,     onResume,   [(x, >=, 4)],                            [], repair_article);
     }

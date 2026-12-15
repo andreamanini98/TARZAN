@@ -1,1 +1,1 @@
-( ([start, article_fetch, repair_article, enveloping, restoring, boxing, ready]) UNTIL ([delivering], [(y, <=, 15)]) )
+( ([start, refund, article_fetch, repair_article, enveloping, restoring, boxing, ready], []) UNTIL ([delivering], [(y, <=, 15)]) )
