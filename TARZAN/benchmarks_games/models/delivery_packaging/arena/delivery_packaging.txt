@@ -15,7 +15,7 @@ create arena delivery_packaging
         start    <player: c, <ini: T>>,
         refund   <player: c, <ini: T>>,
         article_fetch <player: c, <ini: F, inv: [(x, <=, 5)]>>,
-        envelope  <player: c, <ini: F>>,
+        enveloping  <player: c, <ini: F>>,
         repair_article   <player: c, <ini: F>>,
         boxing <player: c, <ini: F>>,
         fixing  <player: e, <ini: F, inv: [(x, <, 10)]>>,
