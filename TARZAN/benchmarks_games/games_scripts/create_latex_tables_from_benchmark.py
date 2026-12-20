@@ -284,7 +284,7 @@ def generate_latex_table(experiment: Experiment) -> str:
     latex.append(r" & \textbf{$G$}")
     latex.append(r" & \textbf{$C$}")
     latex.append(r" & \textbf{$W$}")
-    latex.append(r" & \textbf{G / C + W)}")
+    latex.append(r" & \textbf{G / (C + W)}")
     latex.append(r" & \textbf{Goal Status} \\")
 
     latex.append(r"\midrule")
