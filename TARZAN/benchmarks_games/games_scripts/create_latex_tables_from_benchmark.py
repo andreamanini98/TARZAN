@@ -241,9 +241,9 @@ def bold_row_cells(cells: List[str], should_bold: bool) -> List[str]:
     if not should_bold:
         return cells
 
-    # Bold all columns except the last one (Goal Status)
+    # Bold all columns except the last one (Goal Status). Removing option `!20!white` for the Goal Status
     return [
-        rf"\textbf{{{cell}}}" if idx < len(cells) - 1 else cell
+        rf"\textbf{{{cell}}}" if idx < len(cells) - 1 else cell.replace("!20!white", "")
         for idx, cell in enumerate(cells)
     ]
 
@@ -270,7 +270,7 @@ def generate_latex_table(experiment: Experiment) -> str:
     latex.append(r"\label{tab:" + experiment.name + r"}")
     latex.append(r"\scriptsize")
     latex.append(r"\begin{tabular}{")
-    latex.append(r"    |c|c|c|c|c|c|c|c|c|c|c|")
+    latex.append(r"    |c|c|c|c|c|c|c|c|c|c|c|c|")
     latex.append(r"}")
     latex.append(r"\toprule")
 
@@ -279,11 +279,12 @@ def generate_latex_table(experiment: Experiment) -> str:
     latex.append(r" & \textbf{ET (s)}")
     latex.append(r" & \textbf{Mem (MB)}")
     latex.append(r" & \textbf{\#Iter}")
+    latex.append(r" & \textbf{$Start Regions (G or \mathcal{I})$}")
     latex.append(r" & \textbf{$S_\varphi$}")
     latex.append(r" & \textbf{$G$}")
     latex.append(r" & \textbf{$C$}")
     latex.append(r" & \textbf{$W$}")
-    latex.append(r" & \textbf{Tot Regions}")
+    latex.append(r" & \textbf{Tot Regions (G or C + W)}")
     latex.append(r" & \textbf{Goal Status} \\")
 
     latex.append(r"\midrule")
@@ -306,7 +307,7 @@ def generate_latex_table(experiment: Experiment) -> str:
         latex.append(r"\rowcolor{" + color + r"}")
 
         statusColor = 'red' if sub_exp.result.goal_status == "LOSE" else 'green'
-        cellColor = statusColor + '!20!white' if sub_exp.reachApproach == ReachabilityApproach.BACKWARD else statusColor
+        cellColor = statusColor + '!20!white' #if sub_exp.reachApproach == ReachabilityApproach.BACKWARD else statusColor
 
         # Build row data
         tarzan_data = []
@@ -326,6 +327,7 @@ def generate_latex_table(experiment: Experiment) -> str:
             tarzan_data.append(format_time_value(sub_exp.result.exec_time, "---"))
             tarzan_data.append(format_value(sub_exp.result.peak_memory, "---"))
             tarzan_data.append(format_value(sub_exp.result.num_iterations, "---"))
+            tarzan_data.append(format_value(sub_exp.result.num_starting_regions, "---"))
             tarzan_data.append(format_value(sub_exp.result.num_regions_Sphi, "---"))
             tarzan_data.append(format_value(sub_exp.result.num_regions_G, "---"))
             tarzan_data.append(format_value(sub_exp.result.num_regions_C, "---"))
