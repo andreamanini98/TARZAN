@@ -1,4 +1,4 @@
-create arena ex-SITH
+create arena ex_SITH
 {
     clocks
     {
@@ -16,7 +16,7 @@ create arena ex-SITH
         q1      <player: c, <ini: F>>,
         q2      <player: c, <ini: F, inv: [(x2, <=, 8)]>>,
         q3      <player: c, <ini: F>>,
-        qBad    <player: e, <ini: F>;
+        qBad    <player: e, <ini: F>>;
     }
 
     transitions
