@@ -1,0 +1,1 @@
+$(q0 \wedge q1 \wedge q2) \bigcup (q3 \wedge y = 3)$

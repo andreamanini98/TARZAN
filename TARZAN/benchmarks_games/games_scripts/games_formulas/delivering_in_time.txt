@@ -1,0 +1,1 @@
+$(\neg damage \wedge \neg fixing) \bigcup (delivering \wedge y \leq 15)$

@@ -1,0 +1,1 @@
+$\lozenge (driving \wedge y < 13)$

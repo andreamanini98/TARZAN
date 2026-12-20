@@ -1,0 +1,1 @@
+$\lozenge (goal \wedge x = 1)$

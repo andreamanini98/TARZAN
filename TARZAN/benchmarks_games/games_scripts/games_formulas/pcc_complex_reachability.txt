@@ -1,0 +1,1 @@
+$(y \geq 0 \wedge 0 \leq x \leq 3) \bigcup (depot \wedge x = 0 \wedge 25 \leq y \leq 30)$
