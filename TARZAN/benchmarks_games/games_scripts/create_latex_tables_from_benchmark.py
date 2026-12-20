@@ -317,7 +317,7 @@ def generate_latex_table(experiment: Experiment) -> str:
             # TARZAN timeout: TO in VT/ET, --- elsewhere
             approach_str = r"\textit{" + format_name(str(sub_exp.reachApproach.name.lower())) + r"}"
             tarzan_data = [approach_str, "TO", "TO", "---", "---", "---", "---", "---", "---", "---", "---"]
-        elif sub_exp.result.failed:
+        elif sub_exp.result.outOfMemory:
             # TARZAN failure (OOM): --- in VT/ET, OOM in Mem, --- elsewhere
             approach_str = r"\textit{" + format_name(str(sub_exp.reachApproach.name.lower())) + r"}"
             tarzan_data = [approach_str, "---", "---", "OOM", "---", "---", "---", "---", "---", "---", "---"]
