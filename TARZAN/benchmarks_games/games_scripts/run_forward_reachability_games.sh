@@ -18,6 +18,13 @@ echo "$NUM_RUNS"
 ./run_forward_reach_games_tests.sh $NUM_RUNS med_app_hybrid
 ./run_forward_reach_games_tests.sh $NUM_RUNS production_cell_hybrid
 ./run_forward_reach_games_tests.sh $NUM_RUNS shopping_stocks
+./run_forward_reach_games_tests.sh $NUM_RUNS delivery_packaging
+./run_forward_reach_games_tests.sh $NUM_RUNS production_cell_hybrid
+./run_forward_reach_games_tests.sh $NUM_RUNS production_cell_cyclic
+./run_forward_reach_games_tests.sh $NUM_RUNS ex_SITH_arena
+./run_forward_reach_games_tests.sh $NUM_RUNS semantics_test
+./run_forward_reach_games_tests.sh $NUM_RUNS strategies_test
+./run_forward_reach_games_tests.sh $NUM_RUNS external_clocks_resets
 
 echo ""
 echo ""

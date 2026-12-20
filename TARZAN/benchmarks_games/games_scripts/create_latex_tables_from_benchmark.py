@@ -279,12 +279,12 @@ def generate_latex_table(experiment: Experiment) -> str:
     latex.append(r" & \textbf{ET (s)}")
     latex.append(r" & \textbf{Mem (MB)}")
     latex.append(r" & \textbf{\#Iter}")
-    latex.append(r" & \textbf{$Start Regions (G or \mathcal{I})$}")
+    latex.append(r" & \textbf{G/$\mathcal{I}$}")
     latex.append(r" & \textbf{$S_\varphi$}")
     latex.append(r" & \textbf{$G$}")
     latex.append(r" & \textbf{$C$}")
     latex.append(r" & \textbf{$W$}")
-    latex.append(r" & \textbf{Tot Regions (G or C + W)}")
+    latex.append(r" & \textbf{G / C + W)}")
     latex.append(r" & \textbf{Goal Status} \\")
 
     latex.append(r"\midrule")
@@ -298,7 +298,7 @@ def generate_latex_table(experiment: Experiment) -> str:
         formula = find_formula(exp_name)
 
         if exp_name != currentExp:
-            latex.append(r"  \multicolumn{11}{|c|}{\textbf{" + format_name(exp_name) + r"}" + r" :: " + formula + r"} \\")
+            latex.append(r"  \multicolumn{12}{|c|}{\textbf{" + format_name(exp_name) + r"}" + r" :: " + formula + r"} \\")
             latex.append(r"\midrule")
             currentExp = exp_name
 

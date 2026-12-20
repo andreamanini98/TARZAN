@@ -653,10 +653,10 @@ if (GAMES_EXECUTABLES)
 endif ()
 
 
-# Collect all .cpp files from games_executables/ex-SITH_arena directory.
-file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex-SITH_arena/*.cpp)
+# Collect all .cpp files from games_executables/ex_SITH_arena directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex_SITH_arena/*.cpp)
 
-# Create games executables in executables/games_executables/ex-SITH_arena subdirectory.
+# Create games executables in executables/games_executables/ex_SITH_arena subdirectory.
 if (GAMES_EXECUTABLES)
     foreach (source IN LISTS GAMES_EXECUTABLES)
         get_filename_component(executable_name ${source} NAME_WE)
@@ -665,17 +665,17 @@ if (GAMES_EXECUTABLES)
         # Targeting the source with libraries.
         target_link_libraries(${executable_name} PRIVATE TARZAN)
 
-        # Set output directory to executables/games_executable/ex-SITH_arena.
+        # Set output directory to executables/games_executable/ex_SITH_arena.
         set_target_properties(${executable_name} PROPERTIES
-                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex-SITH_arena)
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex_SITH_arena)
     endforeach ()
 endif ()
 
 
-# Collect all .cpp files from games_executables/ex-SITH_arena/completed_examples directory.
-file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex-SITH_arena/completed_examples/*.cpp)
+# Collect all .cpp files from games_executables/ex_SITH_arena/completed_examples directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex_SITH_arena/completed_examples/*.cpp)
 
-# Create games executables in executables/games_executables/ex-SITH_arena/completed_examples subdirectory.
+# Create games executables in executables/games_executables/ex_SITH_arena/completed_examples subdirectory.
 if (GAMES_EXECUTABLES)
     foreach (source IN LISTS GAMES_EXECUTABLES)
         get_filename_component(executable_name ${source} NAME_WE)
@@ -684,17 +684,17 @@ if (GAMES_EXECUTABLES)
         # Targeting the source with libraries.
         target_link_libraries(${executable_name} PRIVATE TARZAN)
 
-        # Set output directory to executables/games_executable/ex-SITH_arena/completed_examples.
+        # Set output directory to executables/games_executable/ex_SITH_arena/completed_examples.
         set_target_properties(${executable_name} PROPERTIES
-                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex-SITH_arena/completed_examples)
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex_SITH_arena/completed_examples)
     endforeach ()
 endif ()
 
 
-# Collect all .cpp files from games_executables/ex-SITH_arena/strategy_graphs_examples directory.
-file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex-SITH_arena/strategy_graphs_examples/*.cpp)
+# Collect all .cpp files from games_executables/ex_SITH_arena/strategy_graphs_examples directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex_SITH_arena/strategy_graphs_examples/*.cpp)
 
-# Create games executables in executables/games_executables/ex-SITH_arena/strategy_graphs_examples subdirectory.
+# Create games executables in executables/games_executables/ex_SITH_arena/strategy_graphs_examples subdirectory.
 if (GAMES_EXECUTABLES)
     foreach (source IN LISTS GAMES_EXECUTABLES)
         get_filename_component(executable_name ${source} NAME_WE)
@@ -703,17 +703,17 @@ if (GAMES_EXECUTABLES)
         # Targeting the source with libraries.
         target_link_libraries(${executable_name} PRIVATE TARZAN)
 
-        # Set output directory to executables/games_executable/ex-SITH_arena/strategy_graphs_examples.
+        # Set output directory to executables/games_executable/ex_SITH_arena/strategy_graphs_examples.
         set_target_properties(${executable_name} PROPERTIES
-                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex-SITH_arena/strategy_graphs_examples)
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex_SITH_arena/strategy_graphs_examples)
     endforeach ()
 endif ()
 
 
-# Collect all .cpp files from games_executables/ex-SITH_arena/legacy_examples directory.
-file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex-SITH_arena/legacy_examples/*.cpp)
+# Collect all .cpp files from games_executables/ex_SITH_arena/legacy_examples directory.
+file(GLOB GAMES_EXECUTABLES ${CMAKE_CURRENT_SOURCE_DIR}/TARZAN/benchmarks_games/games_executables/ex_SITH_arena/legacy_examples/*.cpp)
 
-# Create games executables in executables/games_executables/ex-SITH_arena/legacy_examples subdirectory.
+# Create games executables in executables/games_executables/ex_SITH_arena/legacy_examples subdirectory.
 if (GAMES_EXECUTABLES)
     foreach (source IN LISTS GAMES_EXECUTABLES)
         get_filename_component(executable_name ${source} NAME_WE)
@@ -722,9 +722,9 @@ if (GAMES_EXECUTABLES)
         # Targeting the source with libraries.
         target_link_libraries(${executable_name} PRIVATE TARZAN)
 
-        # Set output directory to executables/games_executable/ex-SITH_arena/legacy_examples.
+        # Set output directory to executables/games_executable/ex_SITH_arena/legacy_examples.
         set_target_properties(${executable_name} PROPERTIES
-                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex-SITH_arena/legacy_examples)
+                RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/executables/games_executables/ex_SITH_arena/legacy_examples)
     endforeach ()
 endif ()
 
