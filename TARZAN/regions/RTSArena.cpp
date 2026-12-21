@@ -168,10 +168,14 @@ inline bool region::RTSArena::skipRegion(const Region &reg, const regionSet &set
     return false;
 }
 
-inline bool region::RTSArena::regionToBeSkipped(const Region &reg, const regionSet &setC) const
+inline bool region::RTSArena::regionToBeSkipped(const Region &reg, const regionSet &setC, const regionSet &setPhi) const
 {
     // If the successor is already in setC, skip it.
     if (setC.contains(reg))
+        return true;
+
+    // If a region does not belong to the intersection set, we do not insert it into validSuccessors.
+    if (!setPhi.empty() && !setPhi.contains(reg))
         return true;
 
     // For a successor to be valid, it must satisfy the invariants.
@@ -661,7 +665,7 @@ bool region::RTSArena::forwardReachabilityForTCGs(const regionSet &setPhi, const
 
         setCbar = setC;
 
-        validSuccessors = gammaOperator(setC, toProcess);
+        validSuccessors = gammaOperator(setC, toProcess, setPhi);
 
         if (validSuccessors.empty())
             break;
@@ -753,7 +757,7 @@ regionSet region::RTSArena::regionSetIntersection(const regionSet &firstSet, con
 }
 
 
-regionSet region::RTSArena::gammaOperator(const regionSet &setC, const std::vector<RegionPtr> &toProcess) const
+regionSet region::RTSArena::gammaOperator(const regionSet &setC, const std::vector<RegionPtr> &toProcess, const regionSet &setPhi) const
 {
     regionSet validSuccessors{}, localSuccessors{};
 
@@ -787,7 +791,7 @@ regionSet region::RTSArena::gammaOperator(const regionSet &setC, const std::vect
                     const Region stateReg = delaySuccessorsToProcess.front();
                     delaySuccessorsToProcess.pop();
 
-                    if (!regionToBeSkipped(stateReg, setC))
+                    if (!regionToBeSkipped(stateReg, setC, setPhi))
                         localSuccessors.insert(stateReg);
 
                     // Collecting every discrete successor to be later compared with all states in setC.
@@ -797,7 +801,7 @@ regionSet region::RTSArena::gammaOperator(const regionSet &setC, const std::vect
                     for (const auto &reg: discSuccs)
                     {
                         // Checking whether a region that is the destination of a move must be skipped or not.
-                        if (regionToBeSkipped(reg, setC))
+                        if (regionToBeSkipped(reg, setC, {}))
                             continue;
 
                         localSuccessors.insert(reg);

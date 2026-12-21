@@ -93,7 +93,7 @@ namespace region
          * @param setC set of goal regions.
          * @return true if the region must be ignored, false otherwise.
          */
-        [[nodiscard]] inline bool regionToBeSkipped(const Region &reg, const regionSet &setC) const;
+        [[nodiscard]] inline bool regionToBeSkipped(const Region &reg, const regionSet &setC, const regionSet &setPhi) const;
 
 
         /**
@@ -436,7 +436,7 @@ namespace region
          * @warning toProcess is a vector, since we may use OpenMP parallelization.
          */
 
-        regionSet gammaOperator(const regionSet &setC, const std::vector<RegionPtr> &toProcess) const;
+        regionSet gammaOperator(const regionSet &setC, const std::vector<RegionPtr> &toProcess, const regionSet &setPhi) const;
 
 
         /**
